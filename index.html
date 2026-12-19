@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>רנדומעל</title>
+<meta name="description" content="Randomal (רנדומעל): roll 6 random Hebrew letters, collect 250+ badges, climb the daily ranking.">
+<meta property="og:title" content="רנדומעל">
+<meta property="og:description" content="Roll 6 random Hebrew letters and collect badges.">
+<meta name="theme-color" content="#14141a">
+<meta name="claude:search" content="Randomal (רנדומעל) is a Wordle-style daily game inspired by RNGdle. Roll six random Hebrew letters, some of which can roll as a Void, and collect over a hundred color-coded rarity badges: pairs, hills, valleys, straights, palindromes, secret sums, hidden Hebrew words and gematria twins. Rarer badges score more.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d22;--mute:#76767f;--line:#e3e0d8;--acc:#5b5bd6;--t:#8a8a95;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14141a;--card:#202028;--ink:#f1f0f5;--mute:#9a9aa6;--line:#33333e;--acc:#8b8bff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14141a;--card:#202028;--ink:#f1f0f5;--mute:#9a9aa6;--line:#33333e;--acc:#8b8bff;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:480px;padding:22px 14px 40px;display:flex;flex-direction:column;gap:18px}
+header{text-align:center}
+h1{margin:0;font-size:40px;letter-spacing:-1px;font-family:"David Libre","Frank Ruhl Libre","Times New Roman",serif}
+.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;direction:rtl;perspective:700px}
+.tile{aspect-ratio:3/4;background:var(--card);border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color .5s,box-shadow .5s,transform .3s}
+.tile .l{font-family:"David Libre","Frank Ruhl Libre","Times New Roman",serif;font-size:clamp(28px,9vw,46px);line-height:1}
+.tile .v{font-size:11px;color:var(--mute);margin-top:6px;direction:ltr;opacity:0;transition:opacity .4s}
+.tile.rolling{border-color:var(--acc)}
+.tile.land{animation:land .6s cubic-bezier(.2,1.4,.4,1)}.tile.land .v{opacity:1}
+.tile.glow{border-color:var(--t);box-shadow:0 8px 24px -10px var(--t)}
+.tile.void{border-style:dashed;border-color:#9b5cf6;background:color-mix(in srgb,#9b5cf6 14%,var(--card));animation:land .6s,vp 1.6s ease-in-out infinite}
+.tile.void .v{color:#9b5cf6;font-weight:700}
+@keyframes land{0%{transform:translateY(-16px) scale(.88)}100%{transform:none}}
+@keyframes vp{50%{box-shadow:0 0 20px -2px #9b5cf6}}
+.row{display:flex;gap:10px}
+.b{flex:1;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;transition:transform .15s,opacity .2s}
+.b:active{transform:scale(.97)}.b:disabled{opacity:.45;cursor:default}
+.pri{background:var(--acc);color:#fff}.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sumline{text-align:center;color:var(--mute);font-size:14px;min-height:20px}.sumline b{color:var(--ink)}
+#badges{display:flex;flex-direction:column-reverse;gap:8px}
+.bd{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:10px 12px;animation:pop .6s cubic-bezier(.2,1.3,.4,1) both}
+.bd.r3{box-shadow:0 0 14px -6px var(--c)}.bd.r4{box-shadow:0 0 22px -4px var(--c)}
+.bd.r5{box-shadow:0 0 28px -2px var(--c);animation:pop .6s both,mp 1.4s ease-in-out infinite}
+.bd.sec{background:linear-gradient(110deg,var(--card) 40%,color-mix(in srgb,var(--c) 25%,var(--card)) 50%,var(--card) 60%);background-size:250% 100%;animation:pop .6s both,shine 2.2s ease .5s 2}
+@keyframes shine{to{background-position:-150% 0}}@keyframes mp{50%{box-shadow:0 0 40px 2px var(--c)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.94)}}
+.ic{font-size:26px;width:34px;text-align:center}
+.tx{flex:1;min-width:0}.tx b{font-size:17px}.tx small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--c);font-weight:800}
+.pts{font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
+.final{display:none;text-align:center;background:var(--card);border:2px solid var(--t);border-radius:20px;padding:18px;animation:pop .5s both}
+.final.show{display:block}
+.tier{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--t)}
+.score{font-size:64px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--t)}
+.calc{color:var(--mute);font-size:13px;margin-bottom:12px}.best{color:var(--mute);font-size:12px;margin-top:10px}
+details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:center;padding:6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.chip{font-size:11px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:20px;padding:2px 9px}
+.book{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bk{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:7px 9px;font-size:12px}
+.bk.no{opacity:.5;border-left-color:var(--line)}.bk b{color:var(--ink);font-size:14px}.bk i{color:var(--c);font-style:normal;font-weight:700}
+.mr{display:flex;gap:3px;direction:rtl;margin-top:7px}
+.mt{width:26px;height:30px;border-radius:5px;background:#787c7e;color:#fff;display:flex;align-items:center;justify-content:center;font:600 18px "David Libre","Times New Roman",serif}
+.mt.g{background:#6aaa64}.mt.vv{font-family:inherit;opacity:.85}.mr.sm .mt{width:20px;height:23px;font-size:14px}
+.top{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;align-items:center;justify-content:space-between;gap:10px}
+.top .k{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:700}
+.top .sc{font-size:30px;font-weight:800;color:var(--c,var(--ink));line-height:1.1}.top .rt{text-align:right}.top .ic2{font-size:15px;margin-top:4px}
+.lbr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:6px}
+.lbr.me{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.lbr .n{font-weight:800;width:26px;color:var(--ink)}.lbr .p{margin-left:auto;font-weight:800;color:var(--c)}
+.tile.wait{background:#101014;border-color:#101014}
+.tile.void.gone{opacity:0;transform:scale(.6);animation:none;transition:opacity .9s,transform .9s}
+.tile.hi{background:#6aaa64;color:#fff;border-color:#6aaa64}.tile.hi .v{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.cp{font:inherit;font-size:12px;border:1px solid var(--c);color:var(--ink);background:var(--card);border-radius:20px;padding:4px 10px;cursor:pointer;animation:pop .35s both}
+.cp small{color:var(--mute)}.cp i{font-style:normal;color:var(--c);font-weight:800}.cp.on{background:color-mix(in srgb,#6aaa64 30%,var(--card));border-color:#6aaa64}
+.sb{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.sbh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.tabs{display:flex;gap:4px}.tab{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:20px;padding:4px 12px;cursor:pointer}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sb .lbr{background:var(--bg)}.lbr .nm{font-size:13px;font-weight:600;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbme{display:flex;gap:8px;margin-top:10px}.sbme input{flex:1;min-width:0;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px}
+.sbme .b{flex:none;padding:8px 14px;font-size:14px}
+#cml{display:flex;flex-direction:column;gap:8px;margin-top:6px}#cmd>summary{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-weight:700;color:var(--ink)}
+.mt{transition:none}.mt.flip{animation:mflip .55s ease}@keyframes mflip{0%{transform:perspective(260px) rotateX(0)}50%{transform:perspective(260px) rotateX(90deg)}100%{transform:perspective(260px) rotateX(0)}}.cl{font-size:11px;color:var(--mute);margin-top:3px;direction:ltr;opacity:.85;font-variant-numeric:tabular-nums}
+.pts{text-align:center;line-height:1.1;white-space:nowrap}.pts small{display:block;font-size:10px;color:var(--mute);font-weight:600;margin-top:2px}.ptl{color:var(--mute);font-size:13px;font-weight:700;margin-top:-4px;margin-bottom:6px}.sc small{font-size:13px;color:var(--mute);margin-left:6px;font-weight:700}
+.sep{height:14px}.credit{text-align:center;color:var(--mute);font-size:12px;padding:6px 0 2px;letter-spacing:.02em}.credit b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>רנדומעל</h1><div class="sub" id="sub"></div></header>
+<section class="top" id="top"></section>
+<div class="tiles" id="tiles"></div>
+<div class="sumline" id="sumline"></div>
+<div class="row"><button class="b pri" id="roll" disabled>Loading…</button></div>
+<section class="final" id="final">
+<div class="tier" id="tier"></div><div class="score" id="score">0</div><div class="ptl">נקודות</div>
+<div class="calc" id="calc"></div><div class="calc" id="rank" style="font-weight:700;color:var(--ink)"></div>
+<div class="row"><button class="b sec" id="share">Share</button><button class="b sec" id="prac">Practice roll</button></div>
+<div class="best" id="best"></div>
+</section>
+<div id="badges"></div>
+
+<section class="sb" id="sb"><div class="sbh"><b>🏆 Scoreboard</b><div class="tabs"><button class="tab on" data-t="today">Today</button><button class="tab" data-t="all">All-time</button></div></div><div id="lb"></div><div class="sbme"><input id="nm" maxlength="16" placeholder="Nickname (optional)"><button class="b sec" id="nmb">Save</button></div></section>
+<details><summary id="booksum">Badge book</summary><div class="leg" id="leg"></div><div class="book" id="book"></div></details>
+<footer class="credit">Made by <b>Imri Azulay</b></footer>
+</main>
+<script>
+(()=>{
+const A="אבגדהוזחטיכלמנסעפצקרשת",V=[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400],VO="∅",VP=0.04,VM=1.5;
+const F={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
+const R=[["נפוץ","#8a8a95",50,0,"Common"],["מיוחד","#2fa968",150,500,"Uncommon"],["נדיר","#3b82f6",400,1500,"Rare"],["אדיר","#a855f7",1000,3500,"Epic"],["אגדי","#f5a312",2500,9000,"Legendary"],["מיתי","#ff3d8b",7500,25000,"Mythic"]];
+const $=i=>document.getElementById(i);
+const norm=w=>w.replace(/[ךםןףץ]/g,c=>F[c]);
+const gem=w=>norm(w).split("").reduce((a,c)=>a+V[A.indexOf(c)],0);
+const W=[...new Set(("אמת אהבה חיים שלום תורה ישראל משיח נחש ברכה חכמה אלוהים הטבע מזל שמש ירח כוכב כלב חתול אש מים רוח אדמה ירושלים בראשית מלך מלכה דוד שלמה משה אהרן אברהם יצחק יעקב שרה רבקה רחל לאה נח אדם חוה שבת חג פסח סוכה חנוכה פורים יין לחם דבש תפוח ענב תמר רימון זית שקד גפן פרח עץ ים נהר הר גשם שלג ענן סערה שמים ארץ אור חושך יום לילה בוקר ערב שנה חודש שעה דקה סוד שיר ניגון מוזיקה ספר מילה אות קול שקט חלום תקווה אמונה חסד רחמים צדק משפט עוז גבורה כבוד פחד שמחה בכי צחוק חיוך דמעה לב נשמה גוף ראש עין אוזן פה יד רגל אצבע עור דם עצם שן לשון טוב רע גדול קטן חם קר חדש ישן מהר לאט קרוב רחוק פתח בית דלת חלון גג קיר שולחן כיסא מיטה מפתח ארון סיר צלחת כוס פרי ירק גבינה ביצה דג בשר עוף חלב קפה תה שוקולד עוגה צבע אדום כחול ירוק צהוב לבן שחור ורוד סגול זהב כסף ברזל אבן חול מדבר עמק אריה נמר דב פיל קוף סוס חמור פרה כבש עז יונה נשר דבורה פרפר חתן כלה שוק ספינה דרך שער גשר מגדל חומה עיר כפר קיץ חורף אביב סתיו תל כנרת סיני כרמל גליל נגב חומוס פלאפל שווארמה בורקס שקשוקה סביח טחינה זעתר פיתה במבה קוגל חלווה ערק כשר מצה חלה סופגניה מנורה שופר כיפה טלית מזוזה אתרוג לולב חמסה כותל סידור סדר מגילה דריידל מקווה שבועות כיפור תשרי ניסן אדר סיון תמוז אלול טבת שבט כסלו חשוון יוסף נועה יעל שיר מאיה דניאל אורי יונתן עומר איתי נועם תמר רות נעמי אסתר מרדכי המן שמשון גדעון אליהו שמואל אייל רן גיל ליאור עידו יאללה סבבה אחי בלגן חוצפה נו חבר חברה אילת חיפה צפת מצדה קיבוץ מושב צבר צהל כנסת שקל אגורה גולן ירדן ארבל נחל עכו יפו נתניה טבריה אבא אמא סבא סבתא ילד ילדה בן בת אח אחות תודה בבקשה סליחה גבינה מרק סלט שניצל פירה אורז עדשים כוסמת ריבה").split(" "))];
+const byV={};W.forEach(w=>{const g=gem(w);(byV[g]=byV[g]||[]).push(w)});
+const cn=a=>{const o={};a.forEach(c=>o[c]=(o[c]||0)+1);return o};
+const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const pal=s=>(s=String(s))===[...s].reverse().join("");
+const inn=(a,s)=>a.includes(s);
+function an(r){
+const x={r};x.ix=r.map(c=>A.indexOf(c));x.nv=x.ix.filter(i=>i<0).length;x.f=x.nv===0;
+x.v=x.ix.map(i=>i<0?0:V[i]);x.sum=x.v.reduce((a,b)=>a+b,0);x.L=r.filter(c=>c!==VO);x.cnt=cn(x.L);
+x.c=Object.values(x.cnt).sort((a,b)=>b-a).concat([0,0,0]);
+const u=[...new Set(x.ix.filter(i=>i>=0))].sort((a,b)=>a-b);let run=u.length?1:0,cur=1;
+for(let i=1;i<u.length;i++){cur=u[i]===u[i-1]+1?cur+1:1;run=Math.max(run,cur)}x.run=run;
+const d=[];if(x.f)for(let i=0;i<5;i++)d.push(x.ix[i+1]-x.ix[i]);x.d=d;
+const lr=s=>{let m=0,c=0;d.forEach(v=>{c=v===s?c+1:0;m=Math.max(m,c)});return m};x.lu=lr(1);x.ld=lr(-1);
+let ap=0,cc=0;d.forEach((v,i)=>{cc=Math.abs(v)>1?(i&&v===d[i-1]?cc+1:1):0;ap=Math.max(ap,cc)});x.ap=ap;
+x.adj=0;x.adj3=false;x.sand=false;
+for(let i=0;i<5;i++)if(r[i]!==VO&&r[i]===r[i+1]){x.adj++;if(i<4&&r[i]===r[i+2])x.adj3=true}
+for(let i=0;i<4;i++)if(r[i]!==VO&&r[i]===r[i+2]&&r[i]!==r[i+1])x.sand=true;
+x.vs=false;for(let i=0;i<4;i++)if(r[i+1]===VO&&r[i]!==VO&&r[i]===r[i+2])x.vs=true;
+x.hw={};W.forEach(w=>{const n=norm(w);if(n.length<3||n.length>6)return;const k=cn([...n]);for(const c in k)if((x.cnt[c]||0)<k[c])return;(x.hw[n.length]=x.hw[n.length]||[]).push(w)});
+x.hl=Math.max(0,...Object.keys(x.hw).map(Number));x.ha=[].concat(...Object.values(x.hw));
+x.ho={};x.hc2={};const rj=x.r.join("");W.forEach(w=>{const n=norm(w);if(n.length<3||n.length>6)return;let k=0;const pos=[];for(let i=0;i<6&&k<n.length;i++)if(x.r[i]===n[k]){pos.push(i);k++}if(k===n.length)(x.ho[n.length]=x.ho[n.length]||[]).push({w,pos});const st=rj.indexOf(n);if(st>=0)(x.hc2[n.length]=x.hc2[n.length]||[]).push({w,pos:Array.from({length:n.length},(_,i)=>st+i)})});
+x.ol=Math.max(0,...Object.keys(x.ho).map(Number));x.cl=Math.max(0,...Object.keys(x.hc2).map(Number));x.tw=x.sum>0?(byV[x.sum]||[]):[];return x}
+const has=(x,s)=>{const k=cn([...s]);for(const c in k)if((x.cnt[c]||0)<k[c])return false;return true};
+const only=(x,s)=>x.f&&x.L.every(c=>inn(s,c));
+const sm=f=>x=>x.sum>0&&f(x.sum);
+const B=[];const b=(id,ic,he,en,rar,sec,d,fn)=>B.push({id,ic,he,en,rar,sec,d,fn});
+const sq=n=>Number.isInteger(Math.sqrt(n)),tri=n=>Number.isInteger((Math.sqrt(8*n+1)-1)/2);
+const wd=(x,n)=>x.hl===n&&x.hw[n].slice(0,3).join(" · ");
+const LK=["דר","בכ","הח","חת","וז","גנ","עצ","מס"],SN=["אע","כק","טת","סש","חכ"];
+const pick=(x,s)=>{const u=[];for(const c of s){const i=x.r.findIndex((t,k)=>t===c&&!u.includes(k));if(i>=0)u.push(i)}return u};
+const allp=x=>x.r.map((c,i)=>c===VO?-1:i).filter(i=>i>=0);
+const drun=(d,p,m)=>{const o=new Set();let s=-1;for(let i=0;i<=d.length;i++){const ok=i<d.length&&p(d[i]);if(ok&&s<0)s=i;if(!ok&&s>=0){if(i-s>=m)for(let k=s;k<=i;k++)o.add(k);s=-1}}return[...o]};
+function HL(g,x){const id=g.id,r=x.r;
+const th={pair:2,two:2,p3:2,full:2,quadh:2,dtrip:3,trip:3,quad:4,quint:5,six:6};
+if(th[id])return r.map((c,i)=>c!==VO&&x.cnt[c]>=th[id]?i:-1).filter(i=>i>=0);
+if(/^(stut|dstut|tstut)$/.test(id))return r.map((c,i)=>c!==VO&&(c===r[i+1]||c===r[i-1])?i:-1).filter(i=>i>=0);
+if(id==="sand"||id==="vsw"){for(let i=0;i<4;i++)if(r[i]===r[i+2]&&(id==="sand"?r[i]!==VO&&r[i]!==r[i+1]:r[i]!==VO&&r[i+1]===VO))return[i,i+1,i+2]}
+if(id==="bookend"||id==="vend")return[0,5];
+if(/^v[1-6]$/.test(id))return r.map((c,i)=>c===VO?i:-1).filter(i=>i>=0);
+if(id==="lad"||id==="lad4"){const m=id==="lad4"?3:2;return drun(x.d,v=>v===1,m).concat(drun(x.d,v=>v===-1,m))}
+if(/^ap[4-6]$/.test(id)){for(let s=0;s<x.d.length;s++){const st=x.d[s];if(Math.abs(st)<2)continue;let e=s;while(x.d[e+1]===st)e++;if(e-s+1>=+id[2]-1)return Array.from({length:e-s+2},(_,k)=>s+k)}}
+if(/^st[3-6]$/.test(id)){const u=[...new Set(x.ix.filter(i=>i>=0))].sort((a,b)=>a-b);let bs=0,bl=0,cs=0;u.forEach((v,i)=>{if(i&&v!==u[i-1]+1)cs=i;if(i-cs+1>bl){bl=i-cs+1;bs=cs}});const lo=u[bs],hi=u[bs]+bl-1;return x.ix.map((v,i)=>v>=lo&&v<=hi?i:-1).filter(i=>i>=0)}
+if(/^h[3-6]$/.test(id))return pick(x,norm(x.hw[+id[1]][0]));
+if(/^w[srf]$/.test(id))return[...new Set([].concat(...x.ha.slice(0,3).map(w=>pick(x,norm(w)))))];
+if(id==="self"){const m=x.tw.filter(w=>x.ha.includes(w));return pick(x,norm(m[0]))}
+const sets={mfd:"מפדומ",ao:"את",ab:"אב",chi:"חי",yhvh:"יהוה",mom:"אמש",look3:"החת",amri:"אימרי"};
+if(sets[id])return pick(x,sets[id]);
+if(id==="look")return pick(x,LK.find(p=>has(x,p)));
+if(id==="snd")return pick(x,SN.find(p=>has(x,p)));
+if(id==="cent")return x.v.map((v,i)=>v>=100?i:-1).filter(i=>i>=0);
+if(CS[id])return r.map((c,i)=>c!==VO&&CS[id].includes(c)?i:-1).filter(i=>i>=0);
+if(id==="lead"||id==="und")return[0];if(id==="clos"||id==="cab")return[5];
+if(id==="elem")return x.v.map((v,i)=>v>=1&&v<=100?i:-1).filter(i=>i>=0);
+const ch={jack:"ז",trin:"ג",snk:"א"};if(ch[id])return r.map((t,i)=>t===ch[id]?i:-1).filter(i=>i>=0);
+if(id==="six7")return pick(x,"וז");if(id==="pock")return[2,3];if(id==="pbk")return[0,1,4,5];if(id==="lift")return[0,1,2];
+if(id==="hr")return x.v.map((v,i)=>v>=100?i:-1).filter(i=>i>=0);
+if(id==="eqn")return eqn(x);if(id==="echo4")return echo4(x);if(id==="gap")return gap(x);if(id==="mesa")return mesa(x);
+if(id==="nbr")return[...new Set(x.d.flatMap((v,i)=>Math.abs(v)===1?[i,i+1]:[]))];
+if(WD[id])return wpos(x,WD[id])||[];if(id==="ss67")return wpos(x,"שששבע")||[];
+if(/^o[3-5]$/.test(id))return x.ho[+id[1]][0].pos;if(/^c[3-6]$/.test(id))return x.hc2[+id[1]][0].pos;
+if(id==="dow")return[0];if(id==="sofe")return[5];if(id==="sofp")return r.map((c,i)=>c!==VO&&"כמנפצ".includes(c)?i:-1).filter(i=>i>=0);if(id==="ngs")return pick(x,"נגהש");
+if(id==="plain")return[];
+return allp(x)}
+function mini(r,hi,sm,anim){const d=document.createElement("div");d.className="mr"+(sm?" sm":"");[...r].forEach((c,i)=>{const e=document.createElement("span");e.className="mt"+(!anim&&hi.includes(i)?" g":"")+(c===VO?" vv":"");e.textContent=c;d.appendChild(e)});
+if(anim){const tl=[...d.children],list=[...hi].sort((a,b)=>a-b);list.forEach((idx,k)=>setTimeout(()=>{const e=tl[idx];e.classList.add("flip");setTimeout(()=>e.classList.add("g"),270);setTimeout(()=>e.classList.remove("flip"),600)},anim.start+k*anim.step))}return d}
+const eqn=x=>{for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)for(let k=0;k<6;k++)if(k!==i&&k!==j&&x.v[i]>0&&x.v[j]>0&&x.v[i]+x.v[j]===x.v[k])return[i,j,k];return null};
+const echo4=x=>{for(let i=0;i<3;i++){const r=x.r;if(r[i]!==VO&&r[i+1]!==VO&&r[i]===r[i+2]&&r[i+1]===r[i+3]&&r[i]!==r[i+1])return[i,i+1,i+2,i+3]}return null};
+const gap=x=>{for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)if(x.ix[i]>=0&&x.ix[j]>=0&&Math.abs(x.ix[i]-x.ix[j])===2)return[i,j];return null};
+const mesa=x=>{if(!x.f)return null;for(let i=0;i<3;i++)if(x.ix[i]<x.ix[i+1]&&x.ix[i+1]===x.ix[i+2]&&x.ix[i+2]>x.ix[i+3])return[i,i+1,i+2,i+3];return null};
+const spy=n=>{const d=[...""+n].map(Number);return n>=10&&d.reduce((a,b)=>a+b)===d.reduce((a,b)=>a*b)};
+const hrs=n=>n>=10&&n%[...""+n].reduce((a,b)=>a+ +b,0)===0;
+const WS=["ש","ש","ש","ב","ע"];
+const wpos=(x,w)=>{const n=norm(w),pos=[];let k=0;for(let i=0;i<6&&k<n.length;i++)if(x.r[i]===n[k]){pos.push(i);k++}return k===n.length?pos:null};
+const SUMIDS=new Set(["prime","r100","mir","rep","seqd","sqr","cube","tri","fib","p2","l7","chai","ls","k1","big","col","tiny","micro","pow7","spy","emer","dozen","elev","tw1","tw2","tw3","self","see"]);
+function calcLine(g,x){const id=g.id;if(!(SUMIDS.has(id)||/^(s|n|br)\d+$/.test(id)))return"";
+const v=x.v,sum=x.sum;let t;
+if(id==="see"){t=(v[0]+" + "+v[1]+" + "+v[2]+" = "+(v[0]+v[1]+v[2]))+"  |  "+(v[3]+" + "+v[4]+" + "+v[5]+" = "+(v[3]+v[4]+v[5]));return t}
+t=v.join(" + ")+" = "+sum;
+const dv={l7:7,chai:18,dozen:12,elev:11,r100:100};
+if(dv[id])t+="  ·  ÷ "+dv[id]+" = "+(sum/dv[id]);
+else if(id==="spy"){const d=[...""+sum].map(Number);t+="  ·  "+d.join("+")+" = "+d.reduce((a,b)=>a+b)+", "+d.join("×")+" = "+d.reduce((a,b)=>a*b)}
+else if(id==="sqr")t+="  ·  √ = "+Math.sqrt(sum);
+else if(id==="cube")t+="  ·  ∛ = "+Math.round(Math.cbrt(sum));
+else if(id==="mir")t+="  ·  reversed: "+[...""+sum].reverse().join("");
+else if(id==="tri"){const n=Math.round((Math.sqrt(8*sum+1)-1)/2);t+="  ·  "+n+"×"+(n+1)+"÷2 = "+sum}
+return t}
+// MATCHES
+b("pair","👯","זוג","Pair",0,0,"Two matching letters",x=>x.c[0]===2&&x.c[1]<2);
+b("two","✌️","שני זוגות","Two Pair",1,0,"Two different pairs",x=>x.c[0]===2&&x.c[1]===2&&x.c[2]<2);
+b("p3","🎀","שלושה זוגות","Three Pairs",3,0,"Three different pairs",x=>x.c[2]===2);
+b("trip","🔱","שלישייה","Triple",2,0,"Three matching letters",x=>x.c[0]===3&&x.c[1]<2);
+b("full","🏠","בית מלא","Full House",3,0,"Triple plus a pair",x=>x.c[0]===3&&x.c[1]===2);
+b("dtrip","🎭","שתי שלישיות","Double Triple",5,0,"Two triples",x=>x.c[1]===3);
+b("quad","🍀","רביעייה","Four of a Kind",3,0,"Four matching letters",x=>x.c[0]===4&&x.c[1]<2);
+b("quadh","🏰","בית ענק","Quad House",4,0,"Four of a kind plus a pair",x=>x.c[0]===4&&x.c[1]===2);
+b("quint","⭐","חמישייה","Five of a Kind",5,0,"Five matching letters",x=>x.c[0]===5);
+b("six","👑","שישייה","Six of a Kind",5,0,"All six identical",x=>x.c[0]===6);
+// SHAPES
+b("stut","🗣️","גמגום","Stutter",0,0,"Two identical letters side by side",x=>x.adj>=1&&!x.adj3);
+b("dstut","🥁","גמגום כפול","Double Stutter",3,0,"Two touching pairs",x=>x.adj>=2&&!x.adj3);
+b("tstut","🌀","גמגום משולש","Triple Stutter",4,0,"Three identical letters in a row",x=>x.adj3);
+b("sand","🥪","כריך","Sandwich",1,0,"Pattern like X Y X",x=>x.sand);
+b("bookend","📚","סוגריים","Bookends",1,1,"First and last letters match",x=>x.r[0]!==VO&&x.r[0]===x.r[5]&&!pal(x.r.join("")));
+b("palin","🪞","פלינדרום","Palindrome",5,1,"Reads the same both ways",x=>pal(x.r.join("")));
+b("hill","⛰️","גבעה","Hill",2,0,"Letters climb then fall",x=>x.f&&x.d.some((_,k)=>k>0&&x.d.slice(0,k).every(s=>s>0)&&x.d.slice(k).every(s=>s<0)));
+b("valley","🏞️","עמק","Valley",2,0,"Letters fall then climb",x=>x.f&&x.d.some((_,k)=>k>0&&x.d.slice(0,k).every(s=>s<0)&&x.d.slice(k).every(s=>s>0)));
+b("zig","⚡","זיגזג","Zigzag",1,0,"Up, down, up, down all the way",x=>x.f&&x.d.every((s,i)=>s!==0&&(i===0||(s>0)!==(x.d[i-1]>0))));
+b("asc","📈","עולה","Ascending",4,0,"Strictly alphabetical, in order",x=>x.f&&x.d.every(s=>s>0));
+b("desc","📉","יורד","Descending",4,0,"Strictly reverse alphabetical",x=>x.f&&x.d.every(s=>s<0));
+b("lad","🪜","סולם","Ladder",3,0,"3 neighbors in order, side by side",x=>x.lu===2||x.ld===2);
+b("lad4","🚀","סולם ארוך","Long Ladder",4,0,"4+ neighbors in order, side by side",x=>x.lu>=3||x.ld>=3);
+b("st3","🔗","רצף","Straight 3",1,0,"3 alphabet neighbors anywhere",x=>x.run===3);
+b("st4","⛓️","רצף ארוך","Straight 4",3,0,"4 alphabet neighbors anywhere",x=>x.run===4);
+b("st5","🌉","רצף גבוה","Straight 5",4,0,"5 alphabet neighbors anywhere",x=>x.run===5);
+b("st6","🌈","רצף מלא","Straight 6",5,0,"6 alphabet neighbors anywhere",x=>x.run===6);
+b("ap4","🦘","קפיצות","Skip Stones",3,0,"4 letters spaced by a steady jump",x=>x.ap===3);
+b("ap5","🛹","קפיצות גבוהות","Long Skip",4,0,"5 letters, steady jump",x=>x.ap===4);
+b("ap6","🏆","קפיצות מושלמות","Perfect Skip",5,0,"6 letters, steady jump",x=>x.ap===5);
+b("see","🛝","נדנדה","Seesaw",3,0,"Left half sums equal right half",x=>x.f&&x.v[0]+x.v[1]+x.v[2]===x.v[3]+x.v[4]+x.v[5]);
+b("check","♟️","דמקה","Checkerboard",1,0,"Values alternate odd and even",x=>x.f&&x.v.every((v,i)=>i===0||v%2!==x.v[i-1]%2));
+b("cent","💯","מועדון המאות","Century Club",3,0,"3+ letters worth 100 or more",x=>x.v.filter(v=>v>=100).length>=3);
+b("front","🌅","חצי ראשון","First Half",2,0,"All letters from א to ל",x=>x.f&&x.ix.every(i=>i<11));
+b("back","🌇","חצי שני","Back Half",2,0,"All letters from מ to ת",x=>x.f&&x.ix.every(i=>i>=11));
+b("near","🏘️","שכנים","Neighborhood",3,0,"All letters within 7 of each other",x=>x.f&&Math.max(...x.ix)-Math.min(...x.ix)<=6);
+b("rnd","🔘","אותיות עגולות","Round Letters",2,0,"Every letter worth a multiple of 10",x=>x.f&&x.v.every(v=>v%10===0));
+b("unit","🌱","יחידות","Units Only",2,0,"All letters worth under 10",x=>x.f&&x.v.every(v=>v<10));
+b("tens","🌿","עשרות","Tens Only",2,0,"All letters worth 10 to 90",x=>x.f&&x.v.every(v=>v>=10&&v<100));
+b("hund","🌳","מאות","Hundreds Only",4,0,"All from ק ר ש ת",x=>x.f&&x.v.every(v=>v>=100));
+b("odd","🎯","אי-זוגי","All Odd",3,0,"Every value is odd",x=>x.f&&x.v.every(v=>v%2===1));
+// SUMS
+b("prime","🧮","ראשוני","Prime Sum",0,0,"The sum is prime",sm(pr));
+b("r100","💰","עגול","Round Hundred",2,0,"Sum is a multiple of 100",sm(n=>n%100===0));
+b("mir","🔁","סכום מראה","Mirror Sum",1,0,"The sum is a palindrome",sm(n=>n>99&&pal(n)));
+b("rep","🎲","ספרות זהות","Repdigit",3,1,"Sum like 111 or 444",sm(n=>/^(\d)\1{2,}$/.test(n)));
+b("seqd","🔢","ספרות עוקבות","Digit Ladder",3,1,"Sum like 345 or 678",sm(n=>inn(["123","234","345","456","567","678","789","1234"],""+n)));
+b("sqr","🟦","ריבוע","Perfect Square",2,0,"The sum is a square number",sm(n=>n>9&&sq(n)));
+b("cube","🧊","קובייה","Perfect Cube",3,0,"The sum is a cube",sm(n=>inn([8,27,64,125,216,343,512,729,1000,1331],n)));
+b("tri","🔺","משולש","Triangular",2,0,"Sum is a triangular number",sm(n=>n>9&&tri(n)));
+b("fib","🐚","פיבונאצ׳י","Fibonacci",2,1,"Sum is a Fibonacci number",sm(n=>inn([13,21,34,55,89,144,233,377,610,987,1597],n)));
+b("p2","💾","חזקת שתיים","Power of Two",2,1,"Sum is 16, 32, 64 ... 1024",sm(n=>n>=16&&(n&(n-1))===0));
+b("l7","🍭","שבע","Lucky Seven",1,1,"Sum is a multiple of 7",sm(n=>n%7===0));
+b("chai","🍷","חי","Chai Roller",1,1,"Sum is a multiple of 18",sm(n=>n%18===0));
+b("ls","🔡","אות אחת","One Letter Sum",2,1,"Sum equals a single letter's value",sm(n=>n>9&&inn(V,n)));
+b("k1","🌤️","אלף","Thousand Club",2,0,"Sum of 1000 or more",sm(n=>n>=1000));
+b("big","🐘","ענק","Giant",3,0,"Sum of 1300 or more",sm(n=>n>=1300));
+b("col","🦖","קולוסוס","Colossal",5,0,"Sum of 1600 or more",sm(n=>n>=1600));
+b("tiny","🐜","זעיר","Tiny",3,0,"Sum of 80 or less",sm(n=>n<=80));
+b("micro","🔬","מיקרוסקופי","Microscopic",4,0,"Sum of 40 or less",sm(n=>n<=40));
+[[613,"📜","תרי״ג","613",4],[248,"🦴","רמ״ח","248",3],[365,"☀️","שס״ה","365",3],[777,"🎰","שבע שבע שבע","777",3],[72,"🌊","שבעים ושתיים","72",4],[36,"🕯️","ל״ו","Lamed-Vav",4],[120,"🏔️","מאה ועשרים","120",3],[1000,"🎆","אלף","Exactly 1000",4],[26,"🔥","עשרים ושש","26",5],[18,"💧","שמונה עשרה","18",5]].forEach(a=>b("s"+a[0],a[1],a[2],a[3],a[4],1,"The sum is exactly "+a[0],sm(n=>n===a[0])));
+// WORDS
+b("h4","🔎","מילה ארוכה","Hidden Word 4",1,0,"A 4-letter word hides inside",x=>wd(x,4));
+b("h5","🗝️","מילה גדולה","Hidden Word 5",3,0,"A 5-letter word hides inside",x=>wd(x,5));
+b("h6","🧙","מילה מלאה","Full Anagram",4,0,"All six letters form a word",x=>wd(x,6));
+b("ws","📝","בעל מילים","Wordsmith",1,0,"3+ hidden words",x=>x.ha.length>=3&&x.ha.length<6&&x.ha.slice(0,4).join(" · "));
+b("wr","🌧️","גשם מילים","Word Rain",3,0,"6+ hidden words",x=>x.ha.length>=6&&x.ha.length<10&&x.ha.slice(0,5).join(" · "));
+b("wf","🌪️","סערת מילים","Word Storm",4,0,"10+ hidden words",x=>x.ha.length>=10&&x.ha.slice(0,5).join(" · ")+" …");
+b("tw1","🧬","תאום גימטרי","Gematria Twin",1,0,"The sum equals a real word",x=>x.tw.length===1&&x.tw[0]+" = "+x.sum);
+b("tw2","🔮","תאומים גימטריים","Gematria Twins",3,0,"The sum equals 2 words",x=>x.tw.length===2&&x.tw.join(" = ")+" = "+x.sum);
+b("tw3","🪐","שלישיית גימטריה","Gematria Triplets",4,0,"The sum equals 3+ words",x=>x.tw.length>=3&&x.tw.slice(0,4).join(" = ")+" = "+x.sum);
+b("self","🌌","מודעות עצמית","Self-Aware",5,1,"The sum equals a word hidden in your own letters",x=>{const m=x.tw.filter(w=>x.ha.includes(w));return m.length>0&&m[0]+" = "+x.sum});
+// LETTERS
+b("mfd","🎭","מפדום","MF DOOM",5,1,"\"רק אותויות גדולות שמאייתים את השם\"",x=>has(x,"מפדומ")&&"\"רק אותויות גדולות שמאייתים את השם\"");
+b("ao","🔤","אלף ותו","Alef & Tav",1,1,"First and last letter of the alphabet",x=>has(x,"את"));
+b("ab","🅰️","אלף בית","Alef-Bet",1,1,"Contains א and ב",x=>has(x,"אב"));
+b("chi","🫶","חי","Chai Letters",1,1,"Contains ח and י",x=>has(x,"חי"));
+b("yhvh","✨","ארבע אותיות","Four Letters",3,1,"Holds י ה ו ה",x=>has(x,"יהוה"));
+b("mom","🤱","אמש","Mother Letters",3,1,"Contains א, מ and ש",x=>has(x,"אמש"));
+b("momo","🌍","רק אמות","Mothers Only",5,1,"Only א, מ, ש",x=>only(x,"אמש"));
+b("bgd","🎵","בגדכפת","Begadkefat",4,1,"All letters from בגדכפת",x=>only(x,"בגדכפת"));
+b("gut","🫁","גרוניות","Gutturals",4,1,"All letters from אהחע",x=>only(x,"אהחע"));
+b("lip","👄","שפתיות","Labials",4,1,"All letters from בומפ",x=>only(x,"בומפ"));
+b("ton","👅","לשוניות","Dentals",4,1,"All letters from דטלנת",x=>only(x,"דטלנת"));
+b("sib","🐍","שרקניות","Sibilants",4,1,"All letters from זסשצר",x=>only(x,"זסשצר"));
+b("look3","🕶️","שלישיית דומות","Lookalike Trio",3,1,"Contains ה, ח and ת",x=>has(x,"החת"));
+b("amri","🪄","אימרי","The Creator",5,1,"Your letters contain אימרי, the creator of this game!",x=>has(x,"אימרי")&&(x.r.join("").includes("אימרי")?"Spelled out in perfect order: אימרי!":"Hidden in your letters: אימרי"));
+[[21,"♠️","בלאק ג׳ק","Blackjack",3],[42,"🌌","התשובה","Meaning of Life",4],[50,"🥈","חצי מאה","Semi-Century",3],[69,"😏","נייס","Nice",3],[75,"🕰️","שלושה רבעים","Three-Quarter Century",3],[86,"🍽️","שמונים ושש","Eighty-Six",3],[100,"💯","מאה","Century",3],[404,"🚫","שגיאה 404","Error 404",4],[128,"🌈","חזקה שביעית","7th Power",4],[67,"🤷","שישים ושבע","Six Seven (67)",3]].forEach(a=>b("n"+a[0],a[1],a[2],a[3],a[4],1,"The sum is exactly "+a[0],sm(n=>n===a[0])));
+b("ouro","🐍","אורובורוס","Ouroboros",5,1,"Consecutive letters that loop from ת back to א",x=>x.f&&(x.ix.every((v,i)=>i===0||(v-x.ix[i-1]+22)%22===1)||x.ix.every((v,i)=>i===0||(x.ix[i-1]-v+22)%22===1)));
+b("pow7","7️⃣","חזקת שבע","Power of Seven",4,1,"The sum is 49 or 343",sm(n=>n===49||n===343));
+b("spy","🕵️","מספר מרגל","Spy Number",4,1,"Digits of the sum add up to their product",sm(spy));
+b("emer","🚑","חירום","Emergency",3,1,"Sum is 101, 102 or 911",sm(n=>inn([101,102,911],n)));
+b("jack","💰","ג׳קפוט","Jackpot",4,1,"Three or more ז (sevens)",x=>(x.cnt["ז"]||0)>=3);
+b("trin","⚜️","שילוש","Trinity",4,1,"Three or more ג (threes)",x=>(x.cnt["ג"]||0)>=3);
+b("snk","🎲","עיני נחש","Snake Eyes",2,0,"Two or more א (ones)",x=>(x.cnt["א"]||0)>=2);
+b("six7","🤪","שש-שבע","Six-Seven",2,0,"Contains ו and ז",x=>has(x,"וז"));
+b("pock","🧿","מראה כיס","Pocket Mirror",2,0,"The two middle letters match",x=>x.r[2]!==VO&&x.r[2]===x.r[3]);
+b("pbk","📖","סוגריים זוגיים","Paired Bookends",3,1,"First two mirror the last two",x=>x.r[0]!==VO&&x.r[0]===x.r[5]&&x.r[1]!==VO&&x.r[1]===x.r[4]&&!pal(x.r.join("")));
+b("mnt","🏔️","הר","Mountain",3,0,"Two climbs then two falls",x=>x.f&&x.d.some((_,k)=>k>=2&&k<=3&&x.d.slice(0,k).every(s=>s>0)&&x.d.slice(k).every(s=>s<0)));
+b("cny","🏜️","קניון","Canyon",3,0,"Two falls then two climbs",x=>x.f&&x.d.some((_,k)=>k>=2&&k<=3&&x.d.slice(0,k).every(s=>s<0)&&x.d.slice(k).every(s=>s>0)));
+b("mesa","🗻","רמה","Mesa",3,0,"Climb, a flat top, then a fall",x=>!!mesa(x));
+b("hr","🤑","מהמר","High Roller",3,0,"4+ letters worth 100 or more",x=>x.v.filter(v=>v>=100).length>=4);
+b("echo4","🔄","הד קטן","Mini Echo",3,0,"A pair of letters repeats: X Y X Y",x=>!!echo4(x));
+b("alt","🎭","מתחלף","Alternator",5,1,"X Y X Y X Y all the way",x=>x.r[0]!==VO&&x.r[1]!==VO&&x.r[0]!==x.r[1]&&x.r[0]===x.r[2]&&x.r[2]===x.r[4]&&x.r[1]===x.r[3]&&x.r[3]===x.r[5]);
+b("echo6","🔊","הד כפול","Double Echo",5,1,"X Y Z X Y Z",x=>x.f&&x.c[0]===2&&x.r[0]===x.r[3]&&x.r[1]===x.r[4]&&x.r[2]===x.r[5]);
+b("lift","🚀","המראה","Liftoff",1,0,"First three letters climb",x=>x.f&&x.ix[0]<x.ix[1]&&x.ix[1]<x.ix[2]);
+b("dozen","🍩","תריסר","Dozen",1,0,"Sum is a multiple of 12",sm(n=>n%12===0));
+b("elev","🕚","אחד עשר","Eleven",1,0,"Sum is a multiple of 11",sm(n=>n%11===0));
+const EL=[[1,"מימן","Hydrogen","💧"],[2,"הליום","Helium","🎈"],[3,"ליתיום","Lithium","🔋"],[4,"בריליום","Beryllium","💎"],[5,"בור","Boron","🧪"],[6,"פחמן","Carbon","✏️"],[7,"חנקן","Nitrogen","❄️"],[8,"חמצן","Oxygen","🫧"],[9,"פלואור","Fluorine","🦷"],[10,"ניאון","Neon","💡"],[20,"סידן","Calcium","🥛"],[30,"אבץ","Zinc","🔩"],[40,"זירקוניום","Zirconium","💍"],[50,"בדיל","Tin","🥫"],[60,"ניאודימיום","Neodymium","🧲"],[70,"איטרביום","Ytterbium","🔦"],[80,"כספית","Mercury","🌡️"],[90,"תוריום","Thorium","☢️"],[100,"פרמיום","Fermium","⚗️"]];
+const elf=x=>EL.filter(e=>(x.cnt[A[V.indexOf(e[0])]]||0)>=1);
+b("elem","⚗️","טבלה מחזורית","Periodic Table",0,0,"5+ different letters that are atomic numbers (א=1 H … ק=100 Fm): 25 per element",x=>{const f=elf(x);return f.length>=5&&f.map(e=>e[1]+" ("+e[0]+")").join(" · ")});B[B.length-1].pf=x=>25*elf(x).length;
+const wo=(x,k,n)=>x[k]===n&&(k==="ol"?x.ho:x.hc2)[n].slice(0,3).map(o=>o.w).join(" · ");
+b("o3","🔖","מילה בסדר","In Order",2,0,"A 3-letter word reads in order (letters may be apart)",x=>wo(x,"ol",3));
+b("o4","📑","מילה בסדר ארוכה","In Order 4",3,0,"A 4-letter word reads in order",x=>wo(x,"ol",4));
+b("o5","🧭","מילה בסדר גדולה","In Order 5",4,0,"A 5-letter word reads in order",x=>wo(x,"ol",5));
+b("c3","🧵","מילה רציפה","Straight Word",3,0,"A 3-letter word, letters side by side",x=>wo(x,"cl",3));
+b("c4","🪡","מילה רציפה ארוכה","Straight Word 4",4,0,"A 4-letter word, side by side",x=>wo(x,"cl",4));
+b("c5","🧶","מילה רציפה גדולה","Straight Word 5",5,0,"A 5-letter word, side by side",x=>wo(x,"cl",5));
+b("c6","🏅","מילה מושלמת","Perfect Word",5,0,"All six tiles spell a word, in order",x=>wo(x,"cl",6));
+const DW=[["Sunday","יום ראשון"],["Monday","יום שני"],["Tuesday","יום שלישי"],["Wednesday","יום רביעי"],["Thursday","יום חמישי"],["Friday","יום שישי"],["Saturday","שבת"]];
+b("sofp","🎉","מסיבת סופיות","Sofit Party",1,0,"3+ letters that have final forms",x=>x.L.filter(c=>"כמנפצ".includes(c)).length>=3);
+b("ngs","🎲","נס גדול היה שם","Nes Gadol Haya Sham",4,1,"Contains נ ג ה ש, the dreidel",x=>has(x,"נגהש"));
+[[8,"🕎","שמונה ימים","Eight Days",5],[10,"🔟","מניין","Minyan",5],[12,"🏕️","שנים עשר שבטים","Twelve Tribes",5],[13,"🎂","בר מצווה","Bar Mitzvah",5],[15,"🌳","ט״ו","Tu (15)",5],[16,"🔥","ט״ז","Tet-Zayin (16)",5],[40,"🏜️","ארבעים שנה","Forty Years",4],[70,"🕯️","שבעים זקנים","Seventy Elders",3]].forEach(a=>b("n"+a[0],a[1],a[2],a[3],a[4],1,"The sum is exactly "+a[0],sm(n=>n===a[0])));
+const WB=[["👨","אב","Father"],["👩","אם","Mother"],["🤝","אח","Brother"],["👦","בן","Son"],["👧","בת","Daughter"],["🌷","גן","Garden"],["🐟","דג","Fish"],["🩸","דם","Blood"],["⛰️","הר","Mountain"],["🎉","חג","Holiday"],["🍷","חי","Chai"],["✋","יד","Hand"],["🌊","ים","Sea"],["✅","כן","Yes"],["🚫","לא","No"],["❤️","לב","Heart"],["❓","מי","Who"],["🕯️","נר","Candle"],["🌳","עץ","Tree"],["👥","עם","People"],["👄","פה","Mouth"],["🌑","צל","Shadow"],["🦷","שן","Tooth"],["🏷️","שם","Name"],["🍵","תה","Tea"],["🔥","אש","Fire"],["🤗","רע","Friend"],["🧺","סל","Basket"],["💧","טל","Dew"],["🥄","כף","Spoon"],["🎁","שי","Gift"],["🏝️","אי","Island"],["🕍","דת","Faith"],["✨","נס","Miracle"],["🕊️","נח","Noah"],["🥵","חם","Hot"],["🥶","קר","Cold"],["🎩","רב","Rabbi"],["🌊","גל","Wave"],["🐐","עז","Goat"],["🛒","שוק","Market"],["🙄","נו","Nu"],["🌅","יום","Day"],["🌙","לילה","Night"],["🐑","כבש","Sheep"],["🏙️","עיר","City"],["🏠","בית","House"],["👨","אבא","Dad"],["👩","אמא","Mom"],["👴","סבא","Grandpa"],["🍯","דבש","Honey"],["🍞","חלה","Challah"],["🥛","חלב","Milk"],["🍀","מזל","Luck"],["💡","אור","Light"],["🌙","ירח","Moon"],["☀️","שמש","Sun"],["👤","אדם","Adam"],["📚","ספר","Book"],["🎶","שיר","Song"],["🍞","לחם","Bread"],["🍷","יין","Wine"],["💧","מים","Water"],["🍇","ענב","Grape"],["🌴","תמר","Date Palm"],["🫒","זית","Olive"],["🌸","פרח","Flower"],["☁️","ענן","Cloud"],["🌧️","גשם","Rain"],["❄️","שלג","Snow"],["🌬️","רוח","Wind"],["🌍","ארץ","Land"],["🐶","כלב","Dog"],["🐴","סוס","Horse"],["🐄","פרה","Cow"],["🕊️","יונה","Dove"],["🦅","נשר","Eagle"],["🐻","דוב","Bear"],["🦁","אריה","Lion"],["🐒","קוף","Monkey"],["🕯️","שבת","Shabbat"],["🍷","פסח","Pesach"],["✅","אמת","Truth"],["🌵","צבר","Sabra"],["🏰","עכו","Akko"],["🏖️","יפו","Jaffa"],["🏔️","צפת","Safed"],["🍳","מרק","Soup"],["🥩","בשר","Meat"],["☕","קפה","Coffee"],["🥗","סלט","Salad"],["🏖️","חוף","Beach"],["🏞️","נחל","Stream"],["🏜️","עמק","Valley"],["🏘️","כפר","Village"],["🏜️","נגב","Negev"],["😎","כיף","Fun"],["🤝","חבר","Friend"],["👊","אחי","Bro"],["🤷","חבל","Pity"],["🤙","סבבה","Sababa"],["🙌","יאללה","Yalla"],["😮","וואלה","Wallah"],["🤷","בלגן","Balagan"],["🙆","חוצפה","Chutzpah"],["🫶","כפרה","Kapara"],["🤓","תכלס","Tachles"],["😏","מגניב","Cool"],["👋","אהלן","Ahlan"],["👌","בסדר","Okay"],["🙏","תודה","Thanks"],["🙇","סליחה","Sorry"],["🕊️","שלום","Shalom"],["🙏","בבקשה","Please"],["💯","מעולה","Excellent"],["🌟","יופי","Beautiful"],["🥰","חמוד","Cute"],["💥","פיצוץ","Blast"],["🧆","פלאפל","Falafel"],["🥙","שווארמה","Shawarma"],["🥣","חומוס","Hummus"],["🫗","טחינה","Tahini"],["🍞","סביח","Sabich"],["🫓","פיתה","Pita"],["🥟","בורקס","Bourekas"],["🥜","במבה","Bamba"],["🍬","חלווה","Halva"],["🥧","קוגל","Kugel"],["🍲","חמין","Cholent"],["🍰","עוגה","Cake"],["🥚","ביצה","Egg"],["🍫","שוקו","Chocolate Milk"],["🍚","אורז","Rice"],["🍋","לימון","Lemon"],["🍺","בירה","Beer"],["🥃","ערק","Arak"],["🧀","לבנה","Labneh"],["🍦","גלידה","Ice Cream"],["🍖","שניצל","Schnitzel"],["🍎","תפוח","Apple"],["🍎","רימון","Pomegranate"],["🥜","שקד","Almond"],["🫓","מצה","Matzah"],["⛺","סוכה","Sukkah"],["🌴","לולב","Lulav"],["🍋","אתרוג","Etrog"],["📯","שופר","Shofar"],["📜","תורה","Torah"],["🧣","טלית","Tallit"],["🎩","כיפה","Kippah"],["🕎","מנורה","Menorah"],["🕎","חנוכה","Chanukah"],["🎭","פורים","Purim"],["🍩","סופגניה","Sufganiyah"],["🌾","שבועות","Shavuot"],["📜","מגילה","Megillah"],["🙏","סידור","Siddur"],["🧿","חמסה","Hamsa"],["🧱","כותל","Kotel"],["📿","מזוזה","Mezuzah"],["🎲","סביבון","Dreidel"],["🌟","כוכב","Star"],["🕍","כנסת","Knesset"],["🌊","כנרת","Kinneret"],["🍇","כרמל","Carmel"],["🏔️","גליל","Galilee"],["⛰️","גולן","Golan"],["🏔️","חרמון","Hermon"],["🌊","ירדן","Jordan"],["🏜️","סיני","Sinai"],["🏰","מצדה","Masada"],["🏡","קיבוץ","Kibbutz"],["🏘️","מושב","Moshav"],["🏜️","מדבר","Desert"],["⚓","חיפה","Haifa"],["🐠","אילת","Eilat"],["🕌","ציון","Zion"],["🏖️","אשדוד","Ashdod"],["👶","משה","Moshe"],["👑","דוד","David"],["🌹","שרה","Sarah"],["💧","רחל","Rachel"],["🌿","לאה","Leah"],["🌿","נעמי","Naomi"],["👸","אסתר","Esther"],["🌾","רות","Ruth"],["🦢","יעל","Yael"],["🌿","נועה","Noa"],["🌸","מאיה","Maya"],["🌅","אורי","Uri"],["⭐","עדי","Adi"],["☀️","נועם","Noam"],["🌳","איתן","Eitan"],["🌳","אילן","Ilan"],["🦁","אריאל","Ariel"],["🧔","אברהם","Avraham"],["🐺","זאב","Ze’ev"],["🐻","דב","Dov"],["🍯","דבורה","Devorah"],["🕊️","יונתן","Yonatan"],["🌟","דניאל","Daniel"],["🌟","ליאור","Lior"],["🤝","עמית","Amit"],["🌱","נטע","Neta"],["🎯","עומר","Omer"]];const WD={};
+WB.forEach((a,i)=>{const id="w"+i,n=norm(a[1]).length;if(n<3)return;const rar=n===3?2:n===4?4:5;b(id,a[0],a[1],a[2],rar,0,"Hebrew word: "+a[1]+" reads in order in your roll",x=>{const q=wpos(x,a[1]);return q&&a[1]+" · "+a[2]});WD[id]=a[1];if(rar===0)B[B.length-1].p=8});
+// MORE COMMONS
+const CS={};
+const cset=(id,ic,he,en,desc,set,k)=>{b(id,ic,he,en,0,0,desc,x=>x.L.filter(c=>set.includes(c)).length>=k);CS[id]=set};
+cset("sof2","🎉","זוג סופיות","Sofit Duo","2+ letters that have a final form (כ מ נ פ צ)","כמנפצ",2);
+cset("h2","💯","שני מאות","Two Hundreds","2+ letters worth 100 or more","קרשת",2);
+cset("uh","🌱","יחידות רבות","Units Heavy","4+ letters worth under 10","אבגדהוזחט",4);
+cset("th","🌿","עשרות רבות","Tens Heavy","4+ letters worth 10 to 90","יכלמנסעפצ",4);
+cset("bg3","🎵","שלישיית בגדכפת","Begadkefat Trio","3+ letters from בגדכפת","בגדכפת",3);
+cset("gu2","🫁","זוג גרוניות","Gutturals Duo","2+ guttural letters (א ה ח ע)","אהחע",2);
+cset("lb2","👄","זוג שפתיות","Labials Duo","2+ labial letters (ב ו מ פ)","בומפ",2);
+cset("sb3","🐍","שלישיית שורקות","Sibilant Trio","3+ letters from ז ס ש צ ר","זסשצר",3);
+cset("dn3","👅","שלישיית לשוניות","Dentals Trio","3+ letters from ד ט ל נ ת","דטלנת",3);
+b("lead","🥇","מנהיג","Leader",0,0,"The first letter is worth more than all the others",x=>x.f&&x.v[0]>Math.max(...x.v.slice(1)));
+b("clos","🏁","סוגר","Closer",0,0,"The last letter is worth more than all the others",x=>x.f&&x.v[5]>Math.max(...x.v.slice(0,5)));
+b("und","🐣","אנדרדוג","Underdog",0,0,"The first letter is worth less than all the others",x=>x.f&&x.v[0]<Math.min(...x.v.slice(1)));
+b("cab","🚃","קרון אחרון","Caboose",0,0,"The last letter is worth less than all the others",x=>x.f&&x.v[5]<Math.min(...x.v.slice(0,5)));
+[[2,"מאתיים","The 200s","🥈"],[3,"שלוש מאות","The 300s","🥉"],[4,"ארבע מאות","The 400s","🎯"],[5,"חמש מאות","The 500s","🎪"],[6,"שש מאות","The 600s","🎨"]].forEach(a=>b("br"+a[0],a[3],a[1],a[2],0,0,"Sum between "+a[0]+"00 and "+a[0]+"99",sm(n=>n>=a[0]*100&&n<a[0]*100+100)));
+b("lend","🍀","סיום מזל","Lucky Ending",0,0,"The sum ends in 7",sm(n=>n%10===7));
+// VOIDS
+b("ss67","6️⃣","שש שבע","Six Seven",5,1,"שש שבע spelled in order: ש ש ש ב ע",x=>!!wpos(x,"שששבע")&&"שש שבע!");
+b("v1","🕳️","חלל","Void",1,0,"One tile rolled nothing. Score ×1.5",x=>x.nv===1);
+b("v2","🌑","חללים כפולים","Twin Voids",2,0,"Two voids. Score ×2.25",x=>x.nv===2);
+b("v3","☄️","אדון החלל","Voidlord",3,0,"Three voids",x=>x.nv===3);
+b("v4","🌌","תהום","The Abyss",4,0,"Four voids",x=>x.nv===4);
+b("v5","🧿","כמעט כלום","Almost Nothing",5,0,"Five voids",x=>x.nv===5);
+b("v6","🪐","חלל מוחלט","Absolute Void",5,0,"Nothing but void",x=>x.nv===6);
+b("vend","🚪","חללי קצה","Void Bookends",3,1,"Void on both ends",x=>x.r[0]===VO&&x.r[5]===VO&&x.nv<6);
+b("vsw","🫥","כריך חלל","Void Sandwich",3,1,"A letter, a void, the same letter",x=>x.vs);
+b("plain","🥛","רגיל","Plain Roll",0,0,"Nothing special. Vanilla.",()=>false);
+const pts=g=>g.p||R[g.rar][2];
+const TH=R.map(r=>r[3]);
+const tierBy=n=>{let t=0;TH.forEach((v,i)=>{if(n>=v)t=i});return t};
+function seed(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const dayKey=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"});
+const today=dayKey();let busy=false,last=null,found=[],rolledToday=false;
+function secsLeft(){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jerusalem",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(new Date());const g=t=>+p.find(x=>x.type===t).value;return 86400-((g("hour")%24)*3600+g("minute")*60+g("second"))}
+function tickTimer(){if(!rolledToday)return;if(dayKey()!==today){location.reload();return}const r=secsLeft(),h=Math.floor(r/3600),m=Math.floor(r%3600/60),q=r%60,f=n=>String(n).padStart(2,"0");$("roll").textContent="Next roll in "+f(h)+":"+f(m)+":"+f(q)}
+setInterval(tickTimer,1000);
+try{found=JSON.parse(lsg("rm2-found")||"[]")}catch(e){}
+const RND=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}};
+const roll6=rnd=>Array.from({length:6},()=>rnd()<VP?VO:A[Math.floor(rnd()*22)]);
+const tl=(r,vv)=>{const t=$("tiles");t.innerHTML="";for(let i=0;i<6;i++){const d=document.createElement("div");d.className="tile"+(r?"":" wait");d.innerHTML='<span class="l">'+(r?r[i]:"")+'</span><span class="v">'+(r?vv(r[i]):"")+"</span>";t.appendChild(d)}};
+const vl=c=>c===VO?"VOID ×1.5":V[A.indexOf(c)];
+function land(e,c){e.classList.remove("rolling");e.firstChild.textContent=c;e.lastChild.textContent=vl(c);e.classList.add("land");if(c===VO){e.classList.add("void");setTimeout(()=>e.classList.add("gone"),2200)}}
+function renderBook(){
+$("leg").innerHTML=R.map(r=>'<span class="chip" style="--c:'+r[1]+'">'+r[0]+" "+r[4]+" · "+r[2]+" נקודות</span>").join("");
+let h="",n=0;[...B].filter(g=>g.id!=="plain").sort((a,c)=>c.rar-a.rar).forEach(g=>{const f=found.includes(g.id);if(f)n++;
+h+='<div class="bk'+(f?"":" no")+'" style="--c:'+R[g.rar][1]+'">'+(f||!g.sec?"<b>"+g.ic+" "+g.he+"</b><br>"+g.en+"<br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · "+pts(g)+" נקודות"+(g.pf?" לכל יסוד":"")+"</i><br>"+g.d:"<b>❓ ???</b><br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · secret</i>")+"</div>"});
+$("book").innerHTML=h;$("booksum").textContent="Badge book ("+n+"/"+(B.length-1)+")"}
+function play(daily){
+if(busy)return;busy=true;$("roll").disabled=true;$("badges").innerHTML="";$("final").classList.remove("show");$("sumline").textContent="";
+const r=roll6(RND);tl();
+const els=[...document.querySelectorAll(".tile")];
+(function go(i){if(i>=6){setTimeout(()=>reveal(r,daily,true),700);return}
+const e=els[i];e.classList.remove("wait");e.classList.add("rolling");e.firstChild.textContent="?";const T0=performance.now(),D=1500;
+(function step(){const n=performance.now();if(n>=T0+D){land(e,r[i]);setTimeout(()=>go(i+1),550);return}
+const p=(n-T0)/D;e.firstChild.textContent=Math.random()<.05?VO:A[Math.floor(Math.random()*22)];setTimeout(step,45+380*p*p*p)})()})(0)}
+function reveal(r,daily,anim){
+const x=an(r),got=[];
+B.forEach(g=>{if(g.id==="plain")return;const t=g.fn(x);if(t)got.push({g,d:typeof t==="string"?t:g.d,pt:g.pf?g.pf(x):pts(g)})});
+if(!got.length)got.push({g:B[B.length-1],d:B[B.length-1].d,pt:pts(B[B.length-1])});
+got.sort((a,c)=>a.g.rar-c.g.rar);
+const base=got.reduce((a,o)=>a+o.pt,0),bm=1+0.1*Math.max(0,got.filter(o=>!o.g.p).length-1),vm=Math.pow(VM,x.nv),fin=Math.round(base*bm*vm),ti=tierBy(fin),tc=R[ti][1];
+$("sumline").innerHTML="Gematria sum: <b>"+x.sum+"</b>"+(x.nv?" · "+x.nv+" void"+(x.nv>1?"s":"")+" (×"+vm.toFixed(2)+")":"");
+document.querySelectorAll(".tile").forEach(e=>{e.style.setProperty("--t",tc);e.classList.add("glow")});
+const ct=$("badges");ct.innerHTML="";
+let tt=400;const NB=got.length,gap=(i,g)=>{const t=NB>1?i/(NB-1):1;return Math.round(1500+3500*t*t+[0,0,400,1000,1800,2800][g.rar])};
+const hiT=idx=>document.querySelectorAll(".tile").forEach((e,i)=>e.classList.toggle("hi",idx.includes(i)));
+let hadC=false,sepD=false;got.forEach((o,gi)=>{const g=o.g,at=anim?tt:0;tt+=gap(gi,g);setTimeout(()=>{const c=R[g.rar][1];
+{const d=document.createElement("div");d.className="bd r"+g.rar+(g.sec?" sec":"");d.style.setProperty("--c",c);
+d.innerHTML='<div class="ic">'+g.ic+'</div><div class="tx"><span class="tag">'+R[g.rar][0]+" · "+R[g.rar][4]+(g.sec?" · Secret":"")+"</span><br><b>"+g.he+"</b> <small style='display:inline'>"+g.en+"</small><small>"+o.d+'</small>'+(calcLine(g,x)?'<small class="cl">'+calcLine(g,x)+"</small>":"")+'</div><div class="pts">+'+o.pt+"<small>נקודות</small></div>";
+d.querySelector(".tx").appendChild(mini(x.r,HL(g,x),false,anim?{start:700,step:230+80*g.rar}:null));if(g.rar===0)hadC=true;else if(hadC&&!sepD){sepD=true;const sp=document.createElement("div");sp.className="sep";ct.appendChild(sp)}ct.appendChild(d)}
+if(!found.includes(g.id)&&g.id!=="plain")found.push(g.id)},at)});
+setTimeout(()=>{
+lss("rm2-found",JSON.stringify(found));renderBook();
+const f=$("final");f.style.setProperty("--t",tc);$("tier").textContent=R[ti][4]+" roll · "+R[ti][0];
+$("calc").textContent="Badges "+base+" × "+bm.toFixed(1)+" bonus"+(x.nv?" × "+vm.toFixed(2)+" void":"")+" = "+fin+" נקודות";
+f.classList.add("show");
+const t0=performance.now(),dur=anim?1400:1;(function st(n){const p=Math.min(1,(n-t0)/dur);$("score").textContent=Math.round(fin*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)})(t0);
+let best=+lsg("rm2-best")||0;if(fin>best){best=fin;lss("rm2-best",best)}
+$("best").textContent="Best score: "+best;
+if(daily){lss("rm2-day",today);lss("rm2-res",JSON.stringify({r}))}
+last={r,got,fin,T:R[ti][0],daily,sum:x.sum,ti,ic:got.map(o=>o.g.ic).slice(0,10).join(''),n:got.length};updRank();if(daily)submit();
+$("roll").textContent="Rolled today ✓";$("roll").disabled=true;busy=false;if(daily){$("sub").textContent="You rolled today ✓";rolledToday=true;tickTimer()}
+if(anim)f.scrollIntoView({behavior:"smooth",block:"nearest"})},anim?tt+400:0)}
+let DB=null,UID=null,cur=[];
+const srt=()=>cur.filter(o=>/^[אבגדהוזחטיכלמנסעפצקרשת∅]{6}$/.test(o.letters||"")&&Number.isFinite(o.score)).sort((a,b)=>b.score-a.score);
+const tc=n=>R[Math.max(0,Math.min(5,+n||0))][1];
+function updRank(){const e=$("rank");if(!last||!DB){e.textContent="";return}const o=srt().filter(q=>q.id!==UID);e.textContent=(last.daily?"Rank ":"Would rank ")+"#"+(o.filter(q=>q.score>last.fin).length+1)+" of "+(o.length+1)+" today"}
+let tab="today",allT=[],NAME=(lsg("rm2-name")||"").slice(0,16);
+const okL=o=>/^[אבגדהוזחטיכלמנסעפצקרשת∅]{6}$/.test(o||"");
+function lrow(o,i){const d=document.createElement("div");d.className="lbr"+(o.id===UID?" me":"");const n=document.createElement("span");n.className="n";n.textContent="#"+(i+1);d.appendChild(n);
+const nm=document.createElement("span");nm.className="nm";nm.textContent=String(o.name||"Anon").slice(0,16);d.appendChild(nm);d.appendChild(mini(o.letters,[0,1,2,3,4,5],true));
+const p=document.createElement("span");p.className="p";p.style.setProperty("--c",tc(o.tier));p.textContent=Math.round(o.score);d.appendChild(p);return d}
+function renderLB(){const L=srt(),t=$("top");t.innerHTML="";t.style.display="flex";
+const a=document.createElement("div"),k=document.createElement("div");k.className="k";k.textContent="🏆 Today’s top roll";a.appendChild(k);
+if(!L.length){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:14px;margin-top:4px";m.textContent="No rolls yet today. Be the first!";a.appendChild(m);t.appendChild(a)}
+else{const s=document.createElement("div");s.className="sc";s.style.setProperty("--c",tc(L[0].tier));s.textContent=Math.round(L[0].score);{const u=document.createElement("small");u.textContent="נקודות";s.appendChild(u)}a.appendChild(s);
+const q=document.createElement("div");q.style.cssText="color:var(--mute);font-size:12px";q.textContent=(L[0].name?"by "+String(L[0].name).slice(0,16)+" · ":"")+L.length+" roll"+(L.length>1?"s":"")+" today";a.appendChild(q);t.appendChild(a);
+const b2=document.createElement("div");b2.className="rt";b2.appendChild(mini(L[0].letters,[0,1,2,3,4,5],true));t.appendChild(b2)}
+const lb=$("lb");lb.innerHTML="";const rows=tab==="today"?L:allT.filter(o=>okL(o.bl)&&Number.isFinite(o.best)).map(o=>({id:o.id,name:o.name,letters:o.bl,score:o.best,tier:o.bt})).sort((a,b)=>b.score-a.score);
+rows.slice(0,10).forEach((o,i)=>lb.appendChild(lrow(o,i)));
+if(!rows.length){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:13px;padding:6px 2px";m.textContent=tab==="today"?"No rolls yet today.":"No scores yet.";lb.appendChild(m)}
+const mi=rows.findIndex(o=>o.id===UID);if(mi>=10){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:12px;margin-top:6px;text-align:center";m.textContent="You: #"+(mi+1)+" of "+rows.length;lb.appendChild(m)}
+document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.dataset.t===tab));updRank()}
+document.querySelectorAll(".tab").forEach(e=>e.onclick=()=>{tab=e.dataset.t;renderLB()});
+async function submit(){if(!DB||!UID||!last||!last.daily)return;try{const ref=DB.doc("rolls/"+UID),sn=await ref.get(),o=sn.exists?sn.data():{};const L6=last.r.join("");if(o.day===today&&o.letters===L6&&(o.best||0)>=last.fin&&o.name===NAME)return;
+const nb=(o.best||0)>=last.fin?{}:{best:last.fin,bl:L6,bt:last.ti,bd:today};await ref.set(Object.assign({},o,{day:today,score:last.fin,tier:last.ti,letters:L6,ic:last.ic,n:last.n,name:NAME},nb))}catch(e){}}
+$("nm").value=NAME;
+$("nmb").onclick=async()=>{NAME=$("nm").value.trim().slice(0,16);lss("rm2-name",NAME);$("nmb").textContent="Saved ✓";setTimeout(()=>$("nmb").textContent="Save",1400);
+if(DB&&UID){try{const ref=DB.doc("rolls/"+UID),sn=await ref.get();if(sn.exists)await ref.update({name:NAME})}catch(e){}}};
+const restore=r=>{tl(r,vl);document.querySelectorAll(".tile").forEach((e,i)=>{e.classList.remove("wait");e.classList.add("land");if(r[i]===VO)e.classList.add("void","gone")});busy=true;reveal(r,true,false)};
+const withTO=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+tl();$("sub").textContent="Your roll for "+today+" · tiles can roll ∅ Void (×1.5 each)";renderBook();
+(async()=>{let mine=null;
+try{if(typeof claude!=="undefined"){const[d,u]=await withTO(Promise.all([claude.use("db"),claude.use("user")]),4000)||[null,null];UID=u?await u.id():null;
+if(d){DB=d;if(UID){try{const sn=await withTO(DB.doc("rolls/"+UID).get(),4000);if(sn&&sn.exists){const o=sn.data();if(o.day===today&&okL(o.letters))mine=[...o.letters]}}catch(e){}}
+DB.collection("rolls").where("day","==",today).onSnapshot(sn=>{cur=sn.docs.map(x=>Object.assign({id:x.id},x.data()));renderLB()},()=>{});
+DB.collection("rolls").orderBy("best","desc").limit(10).onSnapshot(sn=>{allT=sn.docs.map(x=>Object.assign({id:x.id},x.data()));renderLB()},()=>{})}}}catch(e){}
+let loc=null;if(lsg("rm2-day")===today){try{const q=JSON.parse(lsg("rm2-res")).r;if(Array.isArray(q)&&q.length===6&&okL(q.join("")))loc=q}catch(e){}}
+const r=mine||loc;
+if(r){lss("rm2-day",today);lss("rm2-res",JSON.stringify({r}));restore(r)}
+else{$("roll").textContent="Roll today’s letters";$("roll").disabled=false}
+renderLB()})();
+$("roll").onclick=()=>play(true);
+$("prac").onclick=()=>{if(!busy)play(false)};
+$("share").onclick=()=>{if(!last)return;const s="רנדומעל "+(last.daily?today:"practice")+"\n"+last.r.join(" ")+"  (Σ "+last.sum+")\n"+last.got.map(o=>o.g.ic).join("")+"\n"+last.fin+" נקודות · "+last.T;
+const e=$("share"),ok=m=>{e.textContent=m;setTimeout(()=>e.textContent="Share",1500)};
+try{navigator.clipboard.writeText(s).then(()=>ok("Copied!"),()=>ok("Copy failed"))}catch(x){ok("Copy failed")}};
+})();
+</script>
+</body>
+</html>
