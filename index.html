@@ -142,7 +142,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 (()=>{
 const A="אבגדהוזחטיכלמנסעפצקרשת",V=[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400],VO="∅",VP=0.04,VM=2;
 const F={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
-const R=[["נפוץ","#8a8a95",50,0,"Common"],["מיוחד","#2fa968",150,500,"Uncommon"],["נדיר","#3b82f6",400,1500,"Rare"],["אדיר","#a855f7",1000,3500,"Epic"],["אגדי","#f5a312",2500,9000,"Legendary"],["מיתולוגי","#ff3d8b",7500,25000,"Mythic"],["אלוהי","#ef2b2b",0,60000,"Godlike"],["מפתח","#22e6ff",20000,300000,"Dev"]];
+const R=[["נפוץ","#8a8a95",50,0,"Common"],["מיוחד","#2fa968",150,500,"Uncommon"],["נדיר","#3b82f6",400,1500,"Rare"],["אדיר","#a855f7",1000,3500,"Epic"],["אגדי","#f5a312",2500,9000,"Legendary"],["מיתולוגי","#ff3d8b",7500,25000,"Mythic"],["אחושלוקי","#ef2b2b",15000,60000,"Godlike"],["מפתח","#22e6ff",20000,300000,"Dev"]];
 const $=i=>document.getElementById(i);
 const norm=w=>w.replace(/[ךםןףץ]/g,c=>F[c]);
 const lt=w=>norm(w).replace(/[^א-ת]/g,"");
@@ -427,6 +427,7 @@ x=>{if(ord)return !!wpos(x,he)&&a[3]+" · "+he;if(!has(x,need))return false;retu
 B[B.length-1].pf=x=>(!ord&&io&&wpos(x,he))?base*3:base});
 b("plain","🥛","רגיל","Plain Roll",0,0,"Nothing special. Vanilla.",()=>false);
 const pts=g=>g.p||R[g.rar][2];
+const GODB=new Set(["six", "ap6", "ouro", "c6", "w101", "w102", "w104", "w113", "w117", "w119", "w120", "w121", "w124", "w133", "w137", "w138", "w140", "w145", "w151", "w152", "w153", "w154", "w159", "w160", "w167", "w171", "w194", "w195", "w198", "w199", "w201", "v5", "v6", "z2000", "cw6", "cw13", "cw35", "cw42", "cw51", "cw75", "cw82", "cw109", "cw143", "cw146", "cw160", "cw199", "cw225", "cw273", "cw274", "cw275", "cw280", "cw296", "cw334", "cw345", "cw347", "cw362"]);B.forEach(g=>{if(GODB.has(g.id))g.rar=6});
 const TH=R.map(r=>r[3]);
 const LR=["גלגול מעפן","#8b5e3c",0,0,"Lame"],LOWT=500,RT=t=>t<0?LR:R[t];
 const tierBy=n=>{if(n<LOWT)return -1;let t=0;TH.forEach((v,i)=>{if(n>=v)t=i});return t};
@@ -446,7 +447,7 @@ const tl=(r,vv)=>{const t=$("tiles");t.innerHTML="";for(let i=0;i<6;i++){const d
 const vl=c=>c===VO?"VOID ×"+VM:V[A.indexOf(c)];
 function land(e,c){e.classList.remove("rolling");e.firstChild.textContent=c;e.lastChild.textContent=vl(c);e.classList.add("land");if(c===VO)e.classList.add("void")}
 function renderBook(){
-$("leg").innerHTML=R.map(r=>'<span class="chip" style="--c:'+r[1]+'">'+r[0]+" "+r[4]+" · "+(r[4]=="Godlike"?"roll ≥ 60,000":r[2]+" נקודות")+"</span>").join("");
+$("leg").innerHTML=R.map(r=>'<span class="chip" style="--c:'+r[1]+'">'+r[0]+" "+r[4]+" · "+r[2]+" נקודות"+(r[4]=="Godlike"?" · roll ≥ 60,000":"")+"</span>").join("");
 let h="",n=0;[...B].filter(g=>g.id!=="plain").sort((a,c)=>c.rar-a.rar).forEach(g=>{const f=found.includes(g.id);if(f)n++;
 h+='<div class="bk'+(f?"":" no")+'" style="--c:'+R[g.rar][1]+'">'+(f||!g.sec?"<b>"+g.ic+" "+g.he+"</b><br>"+g.en+"<br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · "+pts(g)+" נקודות"+(g.per?(g.per==="word"?" לכל מילה":" לכל יסוד"):"")+"</i><br>"+g.d:"<b>❓ ???</b><br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · secret</i>")+"</div>"});
 $("book").innerHTML=h;$("booksum").textContent="Badge book ("+n+"/"+(B.length-1)+")"}
