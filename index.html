@@ -522,19 +522,21 @@ const okL=o=>/^[אבגדהוזחטיכלמנסעפצקרשת∅]{6}$/.test(o||""
 function lrow(o,i){const d=document.createElement("div");d.className="lbr"+(o.id===UID?" me":"");const n=document.createElement("span");n.className="n";n.textContent="#"+(i+1);d.appendChild(n);
 const nm=document.createElement("span");nm.className="nm";nm.textContent=String(o.name||"Anon").slice(0,16);d.appendChild(nm);d.appendChild(mini(o.letters,[0,1,2,3,4,5],true));
 const p=document.createElement("span");p.className="p";p.style.setProperty("--c",tc(o.tier));p.textContent=Math.round(o.score);d.appendChild(p);return d}
+let SBO=false;const applySB=()=>{$("sb").style.display=SBO?"block":"none";document.querySelectorAll(".tcard .hint").forEach(h=>h.textContent=SBO?"Hide scoreboard ▴":"Tap for scoreboard ▾")};
 function renderLB(){const L=srt(),t=$("top");t.innerHTML="";t.style.display="flex";
-const card=(k,o,empty,extra)=>{const a=document.createElement("div");a.className="tcard";const kk=document.createElement("div");kk.className="k";kk.textContent=k;a.appendChild(kk);
-if(!o){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:13px;margin-top:4px";m.textContent=empty;a.appendChild(m);return a}
+const hint=a=>{const h=document.createElement("div");h.className="hint";h.style.cssText="color:var(--mute);font-size:11px;margin-top:6px;opacity:.8";a.appendChild(h)};
+const card=(k,o,empty,extra)=>{const a=document.createElement("div");a.className="tcard";a.style.cursor="pointer";a.onclick=()=>{SBO=!SBO;applySB()};const kk=document.createElement("div");kk.className="k";kk.textContent=k;a.appendChild(kk);
+if(!o){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:13px;margin-top:4px";m.textContent=empty;a.appendChild(m);hint(a);return a}
 const s=document.createElement("div");s.className="sc";s.style.setProperty("--c",tc(o.tier));s.textContent=Math.round(o.score);{const u=document.createElement("small");u.textContent="נקודות";s.appendChild(u)}a.appendChild(s);
 a.appendChild(mini(o.letters,[0,1,2,3,4,5],true));
-const q=document.createElement("div");q.style.cssText="color:var(--mute);font-size:12px;margin-top:4px";q.textContent=(o.name?"by "+String(o.name).slice(0,16):"")+(extra?(o.name?" · ":"")+extra:"");a.appendChild(q);return a};
+const q=document.createElement("div");q.style.cssText="color:var(--mute);font-size:12px;margin-top:4px";q.textContent=(o.name?"by "+String(o.name).slice(0,16):"")+(extra?(o.name?" · ":"")+extra:"");a.appendChild(q);hint(a);return a};
 t.appendChild(card("🏆 Today’s top roll",L[0],"No rolls yet today. Be the first!",L.length+" roll"+(L.length>1?"s":"")+" today"));
 t.appendChild(card("🐌 Today’s lowest roll",L.length>1?L[L.length-1]:null,L.length?"Waiting for more rolls":"No rolls yet today"));
 const lb=$("lb");lb.innerHTML="";const rows=tab==="today"?L:allT.filter(o=>okL(o.bl)&&Number.isFinite(o.best)).map(o=>({id:o.id,name:o.name,letters:o.bl,score:o.best,tier:o.bt})).sort((a,b)=>b.score-a.score);
 rows.slice(0,10).forEach((o,i)=>lb.appendChild(lrow(o,i)));
 if(!rows.length){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:13px;padding:6px 2px";m.textContent=tab==="today"?"No rolls yet today.":"No scores yet.";lb.appendChild(m)}
 const mi=rows.findIndex(o=>o.id===UID);if(mi>=10){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:12px;margin-top:6px;text-align:center";m.textContent="You: #"+(mi+1)+" of "+rows.length;lb.appendChild(m)}
-document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.dataset.t===tab));updRank()}
+document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.dataset.t===tab));applySB();updRank()}
 document.querySelectorAll(".tab").forEach(e=>e.onclick=()=>{tab=e.dataset.t;renderLB()});
 const SBU="https://houbikyjdxtwhwjlqczy.supabase.co",SBK="sb_publishable_Ex6TfcxOh95AXDAg3gEJPw_YMaU8JF7",SB=typeof claude==="undefined";
 const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(v=>"abcdefghijklmnopqrstuvwxyz0123456789"[v%36]).join("")};
