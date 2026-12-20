@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>רנדומעל</title>
-<meta name="description" content="Randomal (רנדומעל): roll 6 random Hebrew letters, collect 250+ badges, climb the daily ranking.">
+<meta name="description" content="Randomal (רנדומעל): roll 6 random Hebrew letters, collect 700+ badges, climb the daily ranking.">
 <meta property="og:title" content="רנדומעל">
 <meta property="og:description" content="Roll 6 random Hebrew letters and collect badges.">
 <meta name="theme-color" content="#14141a">
-<meta name="claude:search" content="Randomal (רנדומעל) is a Wordle-style daily game inspired by RNGdle. Roll six random Hebrew letters, some of which can roll as a Void, and collect over a hundred color-coded rarity badges: pairs, hills, valleys, straights, palindromes, secret sums, hidden Hebrew words and gematria twins. Rarer badges score more.">
+<meta name="claude:search" content="Randomal (רנדומעל) is a Wordle-style daily game inspired by RNGdle. Roll six random Hebrew letters, some of which can roll as a Void with a power of its own, and collect hundreds of color-coded rarity badges up to the secret Dev tier: pairs, hills, valleys, straights, palindromes, secret sums, hidden Hebrew words and gematria twins. Rarer badges score more.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d22;--mute:#76767f;--line:#e3e0d8;--acc:#5b5bd6;--t:#8a8a95;
@@ -83,6 +83,24 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 .mt{transition:none}.mt.flip{animation:mflip .55s ease}@keyframes mflip{0%{transform:perspective(260px) rotateX(0)}50%{transform:perspective(260px) rotateX(90deg)}100%{transform:perspective(260px) rotateX(0)}}.cl{font-size:11px;color:var(--mute);margin-top:3px;direction:ltr;opacity:.85;font-variant-numeric:tabular-nums}
 .pts{text-align:center;line-height:1.1;white-space:nowrap}.pts small{display:block;font-size:10px;color:var(--mute);font-weight:600;margin-top:2px}.ptl{color:var(--mute);font-size:13px;font-weight:700;margin-top:-4px;margin-bottom:6px}.sc small{font-size:13px;color:var(--mute);margin-left:6px;font-weight:700}
 .sep{height:14px}.credit{text-align:center;color:var(--mute);font-size:12px;padding:6px 0 2px;letter-spacing:.02em}.credit b{color:var(--ink)}
+
+.tile.vc{border-style:solid;border-color:#9b5cf6;background:color-mix(in srgb,#9b5cf6 16%,var(--card));box-shadow:0 0 18px -4px #9b5cf6}
+.tile.vc .v{color:#9b5cf6;font-weight:700}
+.tile.void .v{font-size:12px}
+.tile.vflip{animation:vflip .7s ease}@keyframes vflip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.1)}100%{transform:rotateY(0)}}
+.tile.vzap{animation:vzap .9s ease}@keyframes vzap{0%{box-shadow:0 0 0 0 #9b5cf6}40%{box-shadow:0 0 34px 6px #9b5cf6;transform:scale(1.12)}100%{box-shadow:0 0 18px -4px #9b5cf6}}
+.vpl{display:flex;flex-direction:column;gap:6px;direction:ltr}
+.vpl:empty{display:none}
+.vl{font-size:13px;color:var(--ink);background:color-mix(in srgb,#9b5cf6 12%,var(--card));border:1px solid #9b5cf6;border-radius:12px;padding:7px 11px;animation:pop .5s both}
+.vl small{color:var(--mute)}.vl b{color:#9b5cf6}
+.mt.vcc{box-shadow:inset 0 0 0 2px #b794ff}
+.bd.r6{background:linear-gradient(120deg,var(--card) 30%,color-mix(in srgb,var(--c) 20%,var(--card)));box-shadow:0 0 34px -2px var(--c),inset 0 0 0 1px var(--c);animation:pop .6s both,dv 1.3s ease-in-out infinite}
+@keyframes dv{50%{box-shadow:0 0 56px 4px var(--c),inset 0 0 0 1px var(--c)}}
+.bd.r6 .tag::before{content:"◆ "}
+.bd.cor{border-left-color:#9b5cf6;animation:pop .6s both,glt .5s steps(2) 3 .6s}
+.bd.cor .pts{color:#9b5cf6}.bd.cor .tag{color:#9b5cf6}
+@keyframes glt{0%{transform:translateX(0)}25%{transform:translateX(-4px) skewX(3deg);filter:hue-rotate(60deg)}50%{transform:translateX(4px)}100%{transform:none}}
+.tx small.dn{color:var(--c);font-style:italic;font-size:12.5px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -91,6 +109,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 <section class="top" id="top"></section>
 <div class="tiles" id="tiles"></div>
 <div class="sumline" id="sumline"></div>
+<div class="vpl" id="vpl"></div>
 <div class="row"><button class="b pri" id="roll" disabled>Loading…</button></div>
 <section class="final" id="final">
 <div class="tier" id="tier"></div><div class="score" id="score">0</div><div class="ptl">נקודות</div>
@@ -106,20 +125,27 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 </main>
 <script>
 (()=>{
-const A="אבגדהוזחטיכלמנסעפצקרשת",V=[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400],VO="∅",VP=0.04,VM=1.5;
+const A="אבגדהוזחטיכלמנסעפצקרשת",V=[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400],VO="∅",VP=0.04,VM=2;
 const F={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
-const R=[["נפוץ","#8a8a95",50,0,"Common"],["מיוחד","#2fa968",150,500,"Uncommon"],["נדיר","#3b82f6",400,1500,"Rare"],["אדיר","#a855f7",1000,3500,"Epic"],["אגדי","#f5a312",2500,9000,"Legendary"],["מיתי","#ff3d8b",7500,25000,"Mythic"]];
+const R=[["נפוץ","#8a8a95",50,0,"Common"],["מיוחד","#2fa968",150,500,"Uncommon"],["נדיר","#3b82f6",400,1500,"Rare"],["אדיר","#a855f7",1000,3500,"Epic"],["אגדי","#f5a312",2500,9000,"Legendary"],["מיתי","#ff3d8b",7500,25000,"Mythic"],["מפתח","#22e6ff",20000,300000,"Dev"]];
 const $=i=>document.getElementById(i);
 const norm=w=>w.replace(/[ךםןףץ]/g,c=>F[c]);
+const lt=w=>norm(w).replace(/[^א-ת]/g,"");
+const CW=[["🤬","חרא","Crap","Swear",2,"חרא","o"],["🗑️","זבל","Trash","Swear",2,"זבל","o"],["🍆","זין","D***","Swear",2,"זינ","o"],["🙊","כוס","C***","Swear",2,"כוס","o"],["🤬","כוסאמק","C***emek","Swear",5,"כוסאמק","m"],["🦹","מניאק","Maniac","Swear",4,"מניאק","m"],["🤪","אידיוט","Idiot","Swear",5,"אידיוט","m"],["🔧","דפוק","Screwed Up","Swear",2,"דפוק","m"],["🥴","מטומטם","Moron","Swear",5,"מטומטמ","m"],["😤","בן זונה","Son of a B***","Swear",5,"בנזונה","m"],["💋","שרמוטה","S***","Swear",5,"שרמוטה","m"],["🚫","זונה","Wh***","Swear",2,"זונה","m"],["👿","ממזר","Bastard","Swear",3,"ממזר","m"],["🖕","תזדיין","F*** Off","Swear",5,"תזדיינ","m"],["🤐","סתום","Shut Up","Swear",2,"סתומ","m"],["🙃","דביל","Dummy","Swear",2,"דביל","m"],["🫏","פרייר","Sucker","Swear",5,"פרייר","m"],["🐂","בהמה","Beast","Swear",3,"בהמה","m"],["😒","נודניק","Pest","Swear",5,"נודניק","m"],["🤢","מסריח","Stinker","Swear",4,"מסריח","m"],["💩","קקי","Poop","Swear",2,"קקי","o"],["💩","חארה","Crud","Swear",2,"חארה","m"],["🥔","אפס","Zero","Swear",2,"אפס","o"],["🧃","פריגת","Prigat","Company",4,"פריגת","m"],["🥛","תנובה","Tnuva","Company",4,"תנובה","m"],["🍝","שטראוס","Strauss","Company",5,"שטראוס","m"],["🍜","אוסם","Osem","Company",2,"אוסמ","m"],["💊","טבע","Teva","Company",2,"טבע","o"],["☎️","בזק","Bezeq","Company",2,"בזק","o"],["📱","פלאפון","Pelephone","Company",5,"פלאפונ","m"],["📶","סלקום","Cellcom","Company",4,"סלקומ","m"],["📡","פרטנר","Partner","Company",5,"פרטנר","m"],["🛰️","אלביט","Elbit","Company",4,"אלביט","m"],["✈️","אל על","El Al","Company",3,"אלעל","m"],["🛒","שופרסל","Shufersal","Company",5,"שופרסל","m"],["💸","רמי לוי","Rami Levy","Company",5,"רמילוי","m"],["🏪","ויקטורי","Victory","Company",4,"ויקטר","m"],["👗","קסטרו","Castro","Company",4,"קסטרו","m"],["🦊","פוקס","Fox","Company",2,"פוקס","m"],["🍫","עלית","Elite","Company",2,"עלית","m"],["🍗","זוגלובק","Of Tov Zoglowek","Company",5,"זוגלבק","m"],["🥛","יוטבתה","Yotvata","Company",5,"יוטבתה","m"],["💧","מקורות","Mekorot","Company",5,"מקורות","m"],["🥛","טרה","Tara","Company",2,"טרה","o"],["⛽","דלק","Delek","Company",2,"דלק","o"],["⛽","סונול","Sonol","Company",5,"סונול","m"],["🔥","הפניקס","The Phoenix","Company",5,"הפניקס","m"],["🛡️","הראל","Harel","Company",2,"הראל","m"],["🏦","לאומי","Bank Leumi","Company",4,"לאומי","m"],["💳","ישראכרט","Isracard","Company",5,"ישראכט","m"],["🛵","וולט","Wolt","Company",3,"וולט","m"],["📊","מאנדיי","Monday.com","Company",5,"מאנדיי","m"],["💻","פיברו","Fiverr","Company",4,"פיברו","m"],["🌐","וויקס","Wix","Company",5,"וויקס","m"],["🚗","מובילאיי","Mobileye","Company",5,"מובילא","m"],["🚆","רכבת","Israel Railways","Company",2,"רכבת","m"],["🌱","נטפים","Netafim","Company",4,"נטפימ","m"],["🛫","דלתא","Delta","Company",2,"דלתא","m"],["🖥️","אינטל","Intel","Company",4,"אינטל","m"],["🏬","מגה","Mega","Company",2,"מגה","o"],["🍽️","טיב טעם","Tiv Taam","Company",5,"טיבטעמ","m"],["🏢","עזריאלי","Azrieli","Company",5,"עזריאל","m"],["📺","הוט","HOT","Company",2,"הוט","o"],["💄","סופרפארם","Super-Pharm","Company",5,"סופראמ","m"],["🍦","גולדה","Golda","Company",4,"גולדה","m"],["🔬","אמדוקס","Amdocs","Company",5,"אמדוקס","m"],["🚢","צים","ZIM","Company",2,"צימ","o"],["✈️","ארקיע","Arkia","Company",4,"ארקיע","m"],["🏠","שיכון ובינוי","Shikun & Binui","Company",5,"שיכונב","m"],["🥘","ג׳חנון","Jachnun","Food",5,"גחנונ","m"],["🫓","מלאווח","Malawach","Food",5,"מלאווח","m"],["🥟","קובה","Kubbeh","Food",2,"קובה","m"],["🫓","לחוח","Lahoh","Food",3,"לחוח","m"],["🌶️","סחוג","Skhug","Food",2,"סחוג","m"],["🌶️","חריימה","Hraime","Food",5,"חריימה","m"],["🍳","שקשוקה","Shakshuka","Food",5,"שקשוקה","m"],["🍢","קבב","Kebab","Food",2,"קבב","o"],["🍢","שיפודים","Skewers","Food",5,"שיפודמ","m"],["🌭","מרגז","Merguez","Food",2,"מרגז","m"],["🧀","כנאפה","Knafeh","Food",4,"כנאפה","m"],["🍯","בקלאווה","Baklava","Food",5,"בקלאוה","m"],["🥙","עראיס","Arayes","Food",4,"עראיס","m"],["🍝","פתיתים","Ptitim","Food",5,"פתיתימ","m"],["🧆","קציצות","Meatballs","Food",5,"קציצות","m"],["🥟","סמבוסק","Sambusak","Food",5,"סמבוסק","m"],["🍚","מג׳דרה","Mujadara","Food",4,"מגדרה","m"],["🫘","פול","Ful","Food",2,"פול","o"],["🥣","מסבחה","Masabacha","Food",4,"מסבחה","m"],["🍟","צ׳יפס","Chips","Food",2,"ציפס","m"],["🫓","לאפה","Laffa","Food",2,"לאפה","m"],["🥬","ממולאים","Stuffed Veggies","Food",4,"מולאי","m"],["🍅","זעלוק","Zaalouk","Food",4,"זעלוק","m"],["🍞","קובנה","Kubaneh","Food",4,"קובנה","m"],["🥒","חמוצים","Pickles","Food",5,"חמוצימ","m"],["🥗","סלטים","Salads","Food",4,"סלטימ","m"],["🍆","מטבוחה","Matbucha","Food",5,"מטבוחה","m"],["🍕","פיצה","Pizza","Food",2,"פיצה","m"],["🍔","המבורגר","Hamburger","Food",5,"המבורג","m"],["🌽","קוסקוס","Couscous","Food",5,"קוסקוס","m"],["🥗","טבולה","Tabbouleh","Food",4,"טבולה","m"],["🍆","חצילים","Eggplants","Food",5,"חצילימ","m"],["🐟","גפילטע","Gefilte Fish","Food",5,"גפילטע","m"],["🥞","בלינצס","Blintzes","Food",5,"בלינצס","m"],["🥞","לביבות","Latkes","Food",5,"לביבות","m"],["🥘","צולנט","Cholent","Food",4,"צולנט","m"],["🥬","כרוב","Cabbage","Food",2,"כרוב","m"],["🍽️","ארוחה","Meal","Food",4,"ארוחה","m"],["🍲","עדשים","Lentils","Food",4,"עדשימ","m"],["🌽","ביסלי","Bissli","Snack",5,"ביסלי","m"],["🥔","תפוצ׳יפס","Tapuchips","Snack",5,"תפוציס","m"],["🧀","דוריטוס","Doritos","Snack",5,"דוריטס","m"],["🧀","צ׳יטוס","Cheetos","Snack",4,"ציטוס","m"],["🍬","מקופלת","Mekupelet","Snack",5,"מקופלת","m"],["🍫","אפרופו","Apropo","Snack",5,"אפרופו","m"],["🍬","מסטיק","Gum","Snack",4,"מסטיק","m"],["🍬","טופי","Toffee","Snack",2,"טופי","m"],["🍫","קרמבו","Krembo","Snack",4,"קרמבו","m"],["🍫","פסק זמן","Pesek Zman","Snack",5,"פסקזמנ","m"],["🍫","קליק","Click","Snack",3,"קליק","m"],["🥐","רוגלך","Rugelach","Snack",4,"רוגלכ","m"],["🥖","בבקה","Babka","Snack",3,"בבקה","m"],["🍪","עוגיות","Cookies","Snack",5,"עוגיות","m"],["🌻","גרעינים","Seeds","Snack",5,"גרעינמ","m"],["🥜","פיצוחים","Nuts and Seeds","Snack",5,"פיצוחמ","m"],["🍭","סוכריה","Candy","Snack",5,"סוכריה","m"],["🍬","ממתק","Sweet","Snack",3,"ממתק","m"],["🧇","וופל","Waffle","Snack",3,"וופל","m"],["🍫","שוקולד","Chocolate","Snack",5,"שוקולד","m"],["🥨","חטיף","Snack Bar","Snack",2,"חטיפ","m"],["🍿","פופקורן","Popcorn","Snack",4,"פוקרנ","m"],["🍡","מרשמלו","Marshmallow","Snack",5,"מרשמלו","m"],["🍦","ארטיק","Popsicle","Snack",4,"ארטיק","m"],["🍦","שלגון","Ice Pop","Snack",4,"שלגונ","m"],["🍬","נשנוש","Munchies","Snack",5,"נשנוש","m"],["🍯","לוקום","Lokum","Snack",5,"לוקומ","m"],["🥧","פאי","Pie","Snack",2,"פאי","o"],["🏜️","באר שבע","Beer Sheva","City",4,"בארשבע","m"],["🏖️","תל אביב","Tel Aviv","City",5,"תלאביב","m"],["🕍","ירושלים","Jerusalem","City",5,"ירושלמ","m"],["🏙️","נתניה","Netanya","City",5,"נתניה","m"],["🏖️","טבריה","Tiberias","City",4,"טבריה","m"],["🌳","חדרה","Hadera","City",2,"חדרה","m"],["🏘️","רעננה","Raanana","City",5,"רעננה","m"],["🏙️","הרצליה","Herzliya","City",5,"הרצליה","m"],["🏘️","כפר סבא","Kfar Saba","City",5,"כפרסבא","m"],["🍊","פתח תקווה","Petah Tikva","City",5,"פתחקוה","m"],["🏙️","רחובות","Rehovot","City",5,"רחובות","m"],["🏘️","לוד","Lod","City",2,"לוד","o"],["🏘️","רמלה","Ramla","City",2,"רמלה","m"],["🏖️","אשקלון","Ashkelon","City",5,"אשקלונ","m"],["🏙️","ראשון","Rishon","City",4,"ראשונ","m"],["🏖️","נהריה","Nahariya","City",5,"נהריה","m"],["🏘️","כרמיאל","Karmiel","City",5,"כרמיאל","m"],["🌾","עפולה","Afula","City",4,"עפולה","m"],["🏘️","בית שאן","Beit Shean","City",5,"ביתשאנ","m"],["🏜️","דימונה","Dimona","City",5,"דימונה","m"],["🏜️","ערד","Arad","City",2,"ערד","o"],["🚀","שדרות","Sderot","City",4,"שדרות","m"],["🏘️","נתיבות","Netivot","City",5,"נתיבות","m"],["🏘️","אופקים","Ofakim","City",5,"אופקימ","m"],["🏛️","קיסריה","Caesarea","City",5,"קיסריה","m"],["🏙️","גבעתיים","Givatayim","City",5,"גבעתימ","m"],["🏙️","בני ברק","Bnei Brak","City",5,"בניברק","m"],["🏙️","רמת גן","Ramat Gan","City",4,"רמתגנ","m"],["🏙️","חולון","Holon","City",5,"חולונ","m"],["🕌","נצרת","Nazareth","City",2,"נצרת","m"],["🏜️","ירוחם","Yeruham","City",4,"ירוחמ","m"],["🏘️","מיתר","Meitar","City",2,"מיתר","m"],["🏘️","מעלות","Maalot","City",4,"מעלות","m"],["🏘️","יבנה","Yavne","City",2,"יבנה","m"],["🏘️","גדרה","Gedera","City",2,"גדרה","m"],["🌳","הוד השרון","Hod Hasharon","City",5,"הודשרנ","m"],["🏘️","נס ציונה","Nes Ziona","City",5,"נסציוה","m"],["🏘️","יהוד","Yehud","City",2,"יהוד","m"],["🏘️","קריות","The Krayot","City",4,"קריות","m"],["🍷","זכרון","Zichron Yaakov","City",4,"זכרונ","m"],["🏖️","בתים","Bat Yam","City",2,"בתימ","m"],["🏘️","עתלית","Atlit","City",5,"עתלית","m"],["🏘️","טייבה","Taibe","City",5,"טייבה","m"],["🏘️","שפרעם","Shfaram","City",4,"שפרעמ","m"],["🏘️","חצור","Hatzor","City",2,"חצור","m"],["🏘️","סכנין","Sakhnin","City",5,"סכנינ","m"],["🏘️","טמרה","Tamra","City",2,"טמרה","m"],["🏘️","גן יבנה","Gan Yavne","City",5,"גניבנה","m"],["🏘️","אלעד","Elad","City",2,"אלעד","m"],["🏘️","ביתר","Beitar","City",2,"ביתר","m"],["🏘️","קדימה","Kadima","City",4,"קדימה","m"],["🏘️","להבים","Lehavim","City",4,"להבימ","m"],["🏘️","רהט","Rahat","City",2,"רהט","o"],["🏘️","שהם","Shoham","City",2,"שהמ","o"],["🏘️","אורנית","Oranit","City",5,"אורנית","m"],["🚗","סקודה","Skoda","Car",4,"סקודה","m"],["🚙","שברולט","Chevrolet","Car",5,"שברולט","m"],["🚗","טויוטה","Toyota","Car",5,"טויוטה","m"],["🚗","הונדה","Honda","Car",5,"הונדה","m"],["🚗","מזדה","Mazda","Car",2,"מזדה","m"],["🚗","סוזוקי","Suzuki","Car",5,"סוזוקי","m"],["🚗","ניסאן","Nissan","Car",5,"ניסאנ","m"],["🚗","קיה","Kia","Car",2,"קיה","o"],["🚗","יונדאי","Hyundai","Car",5,"יונדאי","m"],["🚗","מיצובישי","Mitsubishi","Car",5,"מיצובש","m"],["🚗","פורד","Ford","Car",2,"פורד","m"],["🚗","פיג׳ו","Peugeot","Car",2,"פיגו","m"],["🚗","רנו","Renault","Car",2,"רנו","o"],["🚗","אאודי","Audi","Car",5,"אאודי","m"],["🚗","במוו","BMW","Car",3,"במוו","m"],["🏎️","מרצדס","Mercedes","Car",4,"מרצדס","m"],["🚗","וולוו","Volvo","Car",5,"וולוו","m"],["⚡","טסלה","Tesla","Car",2,"טסלה","m"],["🚗","סובארו","Subaru","Car",5,"סובארו","m"],["🚗","לקסוס","Lexus","Car",5,"לקסוס","m"],["🚗","אופל","Opel","Car",2,"אופל","m"],["🚗","פיאט","Fiat","Car",2,"פיאט","m"],["🚗","סיאט","Seat","Car",2,"סיאט","m"],["🚗","אלפא","Alfa Romeo","Car",3,"אלפא","m"],["🚙","ג׳יפ","Jeep","Car",2,"גיפ","o"],["🚗","דאציה","Dacia","Car",4,"דאציה","m"],["🏎️","פורשה","Porsche","Car",4,"פורשה","m"],["🏎️","פרארי","Ferrari","Car",5,"פרארי","m"],["🚗","קאדילק","Cadillac","Car",5,"קאדילק","m"],["🚗","מיני","Mini","Car",3,"מיני","m"],["🔋","ביוד","BYD","Car",2,"ביוד","m"],["🚗","ג׳ילי","Geely","Car",3,"גילי","m"],["🚙","לנדרובר","Land Rover","Car",5,"לנדרוב","m"],["🐆","ג׳גואר","Jaguar","Car",5,"גגואר","m"],["🚗","ביואיק","Buick","Car",5,"ביואיק","m"],["🚙","דודג׳","Dodge","Car",3,"דודג","m"],["🚗","סאאב","Saab","Car",3,"סאאב","m"],["🚗","לאדה","Lada","Car",2,"לאדה","m"],["🚗","סמארט","Smart","Car",4,"סמארט","m"],["🚗","אינפיניטי","Infiniti","Car",4,"אינפט","m"],["🐍","הדג נחש","Hadag Nahash","Band",5,"הדגנחש","m"],["🎸","כוורת","Kaveret","Band",5,"כוורת","m"],["🎸","משינה","Mashina","Band",4,"משינה","m"],["🎤","אתניקס","Ethnix","Band",5,"אתניקס","m"],["🎷","טיפקס","Teapacks","Band",4,"טיפקס","m"],["🎶","היהודים","HaYehudim","Band",4,"היודמ","m"],["🎤","סטטיק","Static","Band",5,"סטטיק","m"],["🎤","בן אל","Ben El","Band",2,"בנאל","m"],["💃","נינט","Ninet","Band",3,"נינט","m"],["🎤","עומר אדם","Omer Adam","Band",5,"עומראד","m"],["🎤","אייל גולן","Eyal Golan","Band",5,"אילגונ","m"],["🎤","משה פרץ","Moshe Peretz","Band",5,"משהפרצ","m"],["🎤","שרית חדד","Sarit Hadad","Band",5,"שריתחד","m"],["🎸","אביב גפן","Aviv Geffen","Band",5,"אביגפנ","m"],["🎤","עדן חסון","Eden Hason","Band",5,"עדנחסו","m"],["🎸","פוליקר","Poliker","Band",5,"פוליקר","m"],["🎤","מוקי","Moki","Band",2,"מוקי","m"],["🎤","ריטה","Rita","Band",2,"ריטה","m"],["🎤","טונה","Tuna","Band",2,"טונה","m"],["🎤","דודו אהרון","Dudu Aharon","Band",5,"דואהרנ","m"],["🍎","תשרי","Tishrei","Month",2,"תשרי","m"],["🌧️","חשוון","Cheshvan","Month",5,"חשוונ","m"],["🕯️","כסלו","Kislev","Month",2,"כסלו","m"],["❄️","טבת","Tevet","Month",2,"טבת","o"],["🌳","שבט","Shevat","Month",2,"שבט","o"],["🎭","אדר","Adar","Month",2,"אדר","o"],["🌸","ניסן","Nisan","Month",3,"ניסנ","m"],["🌼","אייר","Iyar","Month",3,"אייר","m"],["🌾","סיוון","Sivan","Month",5,"סיוונ","m"],["☀️","תמוז","Tammuz","Month",2,"תמוז","m"],["🍇","אלול","Elul","Month",3,"אלול","m"],["🌧️","מרחשוון","Marcheshvan","Month",5,"מרחשונ","m"],["🍎","ראש השנה","Rosh Hashanah","Holiday",4,"ראשהנ","m"],["🕊️","יום כיפור","Yom Kippur","Holiday",5,"יומכפר","m"],["⛺","סוכות","Sukkot","Holiday",5,"סוכות","m"],["🍷","ליל הסדר","Seder Night","Holiday",5,"ליהסדר","m"],["📖","הגדה","Haggadah","Holiday",3,"הגדה","m"],["🌿","מרור","Maror","Holiday",3,"מרור","m"],["🍎","חרוסת","Charoset","Holiday",4,"חרוסת","m"],["🥬","כרפס","Karpas","Holiday",2,"כרפס","m"],["🍽️","קערה","Seder Plate","Holiday",2,"קערה","m"],["🍞","חמץ","Chametz","Holiday",2,"חמצ","o"],["🌳","טו בשבט","Tu BiShvat","Holiday",5,"טובשבט","m"],["😢","תשעה באב","Tisha BAv","Holiday",5,"תשעהבא","m"],["🙏","סליחות","Selichot","Holiday",5,"סליחות","m"],["🚪","נעילה","Neila","Holiday",4,"נעילה","m"],["📯","תקיעה","Tekiah","Holiday",4,"תקיעה","m"],["🍷","קידוש","Kiddush","Holiday",4,"קידוש","m"],["🕯️","הבדלה","Havdalah","Holiday",5,"הבדלה","m"],["🦸","תחפושת","Costume","Holiday",5,"תחפושת","m"],["🔊","רעשן","Gragger","Holiday",2,"רעשנ","m"],["🕯️","נרות","Candles","Holiday",2,"נרות","m"],["🌿","הושענא","Hoshana","Holiday",5,"הושענא","m"],["🌿","ערבה","Willow","Holiday",2,"ערבה","m"],["🌿","הדס","Myrtle","Holiday",2,"הדס","o"],["🇮🇱","עצמאות","Independence","Holiday",5,"עצמאות","m"],["🕯️","זיכרון","Remembrance","Holiday",5,"זיכרונ","m"],["🎉","חגיגה","Celebration","Holiday",5,"חגיגה","m"],["👶","ברית","Brit","Holiday",2,"ברית","m"],["💍","חתונה","Wedding","Holiday",4,"חתונה","m"],["🪖","גולני","Golani","IDF",4,"גולני","m"],["🪖","גבעתי","Givati","IDF",4,"גבעתי","m"],["🪂","צנחנים","Paratroopers","IDF",5,"צנחנימ","m"],["🪖","כפיר","Kfir","IDF",2,"כפיר","m"],["🪖","אגוז","Egoz","IDF",2,"אגוז","m"],["🪖","דובדבן","Duvdevan","IDF",5,"דובדבנ","m"],["🪖","מגלן","Maglan","IDF",2,"מגלנ","m"],["🪖","שלדג","Shaldag","IDF",2,"שלדג","m"],["🕵️","מודיעין","Intelligence","IDF",5,"מודיענ","m"],["💻","תקשוב","C4I","IDF",4,"תקשוב","m"],["⚓","חיל הים","Navy","IDF",5,"חילהימ","m"],["🌊","שייטת","Shayetet","IDF",5,"שייטת","m"],["🪖","סיירת","Sayeret","IDF",5,"סיירת","m"],["🪖","מטכ״ל","Matkal","IDF",2,"מטכל","m"],["🪖","גדוד","Battalion","IDF",3,"גדוד","m"],["🪖","פלוגה","Company","IDF",4,"פלוגה","m"],["🛡️","שריון","Armored Corps","IDF",4,"שריונ","m"],["🥾","חי״ר","Infantry","IDF",2,"חיר","o"],["💣","תותחנים","Artillery","IDF",5,"תוחנימ","m"],["🏗️","הנדסה","Engineering","IDF",5,"הנדסה","m"],["📻","קשר","Signal Corps","IDF",2,"קשר","o"],["🎖️","קצין","Officer","IDF",2,"קצינ","m"],["🥾","טירונות","Basic Training","IDF",5,"טירונת","m"],["🎒","מילואים","Reserves","IDF",4,"מילוא","m"],["🏫","בקו״ם","Induction Base","IDF",2,"בקומ","m"],["🧗","גיבוש","Gibush","IDF",4,"גיבוש","m"],["🪖","מחלקה","Platoon","IDF",4,"מחלקה","m"],["🩺","חובש","Medic","IDF",2,"חובש","m"],["🎯","צלף","Sniper","IDF",2,"צלפ","o"],["🛡️","טנק","Tank","IDF",2,"טנק","o"],["🎖️","רס״ר","Sergeant Major","IDF",2,"רסר","o"],["🎖️","סמל","Sergeant","IDF",2,"סמל","o"],["🎖️","קמב״ץ","Kambatz","IDF",2,"קמבצ","m"],["🪖","חטיבה","Brigade","IDF",4,"חטיבה","m"],["🪖","עוצבה","Formation","IDF",4,"עוצבה","m"],["🪖","אוגדה","Division","IDF",4,"אוגדה","m"],["🪖","פיקוד","Command","IDF",4,"פיקוד","m"],["🎯","מבצע","Operation","IDF",2,"מבצע","m"],["🌼","כלנית","Anemone","Flower",4,"כלנית","m"],["🌸","פטוניה","Petunia","Flower",5,"פטוניה","m"],["🌺","רקפת","Cyclamen","Flower",2,"רקפת","m"],["🌼","נרקיס","Narcissus","Flower",4,"נרקיס","m"],["🌿","חצב","Sea Squill","Flower",2,"חצב","o"],["🌷","נוריות","Nurit Flowers","Flower",5,"נוריות","m"],["💜","סיגלית","Violet","Flower",5,"סיגלית","m"],["🌷","שושן","Lily","Flower",3,"שושנ","m"],["🌹","שושנה","Rose","Flower",5,"שושנה","m"],["🌹","ורד","Rose Bloom","Flower",2,"ורד","o"],["🌼","יסמין","Jasmine","Flower",5,"יסמינ","m"],["🪷","לוטוס","Lotus","Flower",5,"לוטוס","m"],["🌷","חבצלת","Lily of the Valley","Flower",4,"חבצלת","m"],["🌼","סתוונית","Colchicum","Flower",4,"סתוני","m"],["🌼","כרכום","Crocus","Flower",5,"כרכומ","m"],["🌸","דליה","Dahlia","Flower",2,"דליה","m"],["🌷","צבעוני","Tulip","Flower",5,"צבעוני","m"],["🌼","חרצית","Chrysanthemum","Flower",4,"חרצית","m"],["🌸","בגוניה","Begonia","Flower",5,"בגוניה","m"],["💜","לבנדר","Lavender","Flower",4,"לבנדר","m"],["🌺","אירוס","Iris","Flower",4,"אירוס","m"],["🌻","חמניה","Sunflower","Flower",4,"חמניה","m"],["🌼","נורית","Buttercup","Flower",4,"נורית","m"],["🌼","סביון","Dandelion","Flower",4,"סביונ","m"],["🌸","מרגנית","Daisy","Flower",5,"מרגנית","m"],["🌺","פרג","Poppy","Flower",2,"פרג","o"],["🌸","ציפורן","Carnation","Flower",5,"ציפורנ","m"],["🌸","לילך","Lilac","Flower",3,"לילכ","m"],["🌿","נענע","Mint","Flower",4,"נענע","m"],["🌿","מרווה","Sage","Flower",5,"מרווה","m"],["🏥","מכבי","Maccabi","Health Fund",2,"מכבי","m"],["🏥","כללית","Clalit","Health Fund",5,"כללית","m"],["🏥","מאוחדת","Meuhedet","Health Fund",5,"מאוחדת","m"],["🏥","לאומית","Leumit","Health Fund",5,"לאומית","m"]];
+const FZ=["גומץ", "שזלונג", "קולמוס", "אשנב", "אסקופה", "אפריון", "בלורית", "יצוע", "מצנפת", "פרגוד", "טרקלין", "אדרת", "פלצני", "יומרני", "גינוני", "אצטבה", "מחלצות", "פרוכת", "מקטרת", "אגרטל", "מגבעת"];
+const DICTW="אבא אבנ אדנ אוכל אומנ אופנ אורח אזור אחות אחיינ אחרי איכ אילנ איש אישה אכנ אלה אמא אמור אמנ אצל ארבע ארוכ אשה בגלל בדיחה בדק בהיר בול בועה בוצ בחור בחירה בטוח בטח בטנ ביטוח בינ בינה בלונ בלי בנק בעל בקבוק בקר ברז בריאות בריח ברק גבול גבר גדול גדר גופ גזר גיל גמל גננ גרב גרוע דאגה דבר דוד דווקא דחופ דיג דינ דלי דלק דמות דעה דרור דרכ הבל הגיונ הוא היא היה היומ הכל הלכ המונ הסכמ העמ הרבה הרג הרגש הרימ השקט ואז וילונ זאת זבוב זהב זהר זוג זוית זמנ זמני זמר זרוע חבל חבר חגב חדר חוג חוט חולה חופש חוצ חוק חזק חיה חיוב חלומ חלל חלק חמש חנות חסר חצר חרב חשבונ חתכ טבלה טוב טיול טיפה טירה טעות טעמ טרי יבש יגונ ידיעה ידע יהיה יהלומ יופי יושר יחד יציאה ישיבה כאנ כבוד כבר כדור כוח כזה כחול כלי כלל כמה כנפ כנראה כסא כפר כתב כתמ כתפ לבד לוח לחמ ליל לכנ למה לפיד לפני לקח לשונ מאד מאז מבט מגנ מדוע מדינה מדפ מהלכ מוח מורה מחיר מחשב מטה מטר מיד מילה מכונית מכתב מלא מלח מלחמה ממש מסכ מספר מעט מעיל מעל מפה מקומ מראה מרכז משחק משפחה מתחת מתי מתנה נבונ נגד נגיד נדיב נהג נופ נושא נטע ניסיונ נכונ נמר נעל נפש נקודה נשק נתנ סבלנות סגול סדר סוד סופ סיפור סכינ סלע סמל סרט סתיו עבד עבודה עגול עדיינ עדר עוד עולמ עופ עור עזר עכבר עכשיו עלה עמוד ענפ עפר עצב עצמ עקב ערוצ ערכ עשב עשיר פגמ פחד פינה פלא פנימ פסל פעמ פעמימ פקק פרט פשוט צבא צבע צדפ צדק צוות צורה ציור צליל צמח צעד צעיר צפונ קבוצה קדימה קול קומ קורה קטנ קיר קלפ קנה קצר קצת קרנ קשה ראיה ראש רגל רגע רדיו רוב רחוב ריח רכב רמז רעב רעיונ רצונ שאלה שבוע שדה שוב שומר שחור שחקנ שטח שיא שימוש שיעור שכנ שלט שמיכה שמלה שמנ שמע שנה שני שער שפה שקט שריר שרת שתיל תבנית תוכ תוכנית תולעת תור תחנה תחתונ תיק תכלת תלמיד תמונה תמיד תנועה תנור תעלה תפוז תפקיד תקוה תרגיל תשובה";
+const ZS=[[7,"🕴️","סוכן 007","Agent 007",5],[14,"👑","דוד","David (14)",5],[17,"👍","טוב","Tov (17)",5],[19,"🍎","חוה","Eve (19)",5],[22,"🔤","22 אותיות","22 Letters",4],[24,"🕐","מסביב לשעון","Around the Clock",4],[28,"💪","כוח","Koach (28)",4],[30,"🌙","חודש","A Month (30)",3],[32,"❤️","לב","Lev (32)",3],[33,"🔥","ל״ג בעומר","Lag BaOmer (33)",3],[45,"🧍","אדם","Adam (45)",3],[52,"🗓️","52 שבועות","52 Weeks",3],[54,"📖","54 פרשות","54 Torah Portions",3],[58,"🌿","חן","Chen (58)",3],[60,"⏱️","דקה","A Minute (60)",3],[71,"🏛️","סנהדרין","Sanhedrin (71)",3],[77,"🍀","שבעים ושבע","Lucky 77",3],[88,"♾️","שמונים ושמונה","Double Infinity",2],[90,"📐","זווית ישרה","Right Angle (90)",2],[99,"💨","כמעט מאה","Almost a Hundred",2],[144,"🔲","גרוס","Gross (144)",2],[180,"🔄","הסתובבות","One-Eighty",2],[200,"✌️","מאתיים בול","Exactly 200",2],[300,"🛡️","שלוש מאות","300",2],[314,"🥧","פאי","Pi Day (314)",2],[360,"⭕","מעגל שלם","Full Circle",2],[400,"🏃","ת׳","Tav (400)",2],[500,"💵","חצי אלף","Half a Thousand",2],[666,"😈","מספר החיה","Number of the Beast",3],[747,"✈️","ג׳מבו","Jumbo Jet (747)",3],[888,"🎰","שמונה שמונה שמונה","Triple Eight",4],[999,"🆘","תשע תשע תשע","Triple Nine",4],[1111,"🧿","שעה 11:11","Make a Wish (1111)",4],[1234,"🔢","אחת שתיים שלוש ארבע","One Two Three Four",5],[1337,"💻","אליט","Leet (1337)",5],[2000,"🎆","שנת אלפיים","Y2K (2000)",5],[1500,"🪙","אלף וחמש מאות","Fifteen Hundred",5],[1800,"📞","שמונה עשרה מאות","Eighteen Hundred",5],[1600,"🦖","שש עשרה מאות","Sixteen Hundred",5]];
+const CWS=CW.filter(a=>a[3]!=="Swear").map(a=>lt(a[1])).filter(w=>w.length>=3&&w.length<=6).join(" ");
 const gem=w=>norm(w).split("").reduce((a,c)=>a+V[A.indexOf(c)],0);
-const W=[...new Set(("אמת אהבה חיים שלום תורה ישראל משיח נחש ברכה חכמה אלוהים הטבע מזל שמש ירח כוכב כלב חתול אש מים רוח אדמה ירושלים בראשית מלך מלכה דוד שלמה משה אהרן אברהם יצחק יעקב שרה רבקה רחל לאה נח אדם חוה שבת חג פסח סוכה חנוכה פורים יין לחם דבש תפוח ענב תמר רימון זית שקד גפן פרח עץ ים נהר הר גשם שלג ענן סערה שמים ארץ אור חושך יום לילה בוקר ערב שנה חודש שעה דקה סוד שיר ניגון מוזיקה ספר מילה אות קול שקט חלום תקווה אמונה חסד רחמים צדק משפט עוז גבורה כבוד פחד שמחה בכי צחוק חיוך דמעה לב נשמה גוף ראש עין אוזן פה יד רגל אצבע עור דם עצם שן לשון טוב רע גדול קטן חם קר חדש ישן מהר לאט קרוב רחוק פתח בית דלת חלון גג קיר שולחן כיסא מיטה מפתח ארון סיר צלחת כוס פרי ירק גבינה ביצה דג בשר עוף חלב קפה תה שוקולד עוגה צבע אדום כחול ירוק צהוב לבן שחור ורוד סגול זהב כסף ברזל אבן חול מדבר עמק אריה נמר דב פיל קוף סוס חמור פרה כבש עז יונה נשר דבורה פרפר חתן כלה שוק ספינה דרך שער גשר מגדל חומה עיר כפר קיץ חורף אביב סתיו תל כנרת סיני כרמל גליל נגב חומוס פלאפל שווארמה בורקס שקשוקה סביח טחינה זעתר פיתה במבה קוגל חלווה ערק כשר מצה חלה סופגניה מנורה שופר כיפה טלית מזוזה אתרוג לולב חמסה כותל סידור סדר מגילה דריידל מקווה שבועות כיפור תשרי ניסן אדר סיון תמוז אלול טבת שבט כסלו חשוון יוסף נועה יעל שיר מאיה דניאל אורי יונתן עומר איתי נועם תמר רות נעמי אסתר מרדכי המן שמשון גדעון אליהו שמואל אייל רן גיל ליאור עידו יאללה סבבה אחי בלגן חוצפה נו חבר חברה אילת חיפה צפת מצדה קיבוץ מושב צבר צהל כנסת שקל אגורה גולן ירדן ארבל נחל עכו יפו נתניה טבריה אבא אמא סבא סבתא ילד ילדה בן בת אח אחות תודה בבקשה סליחה גבינה מרק סלט שניצל פירה אורז עדשים כוסמת ריבה").split(" "))];
-const byV={};W.forEach(w=>{const g=gem(w);(byV[g]=byV[g]||[]).push(w)});
+const W0=[...new Set(("אמת אהבה חיים שלום תורה ישראל משיח נחש ברכה חכמה אלוהים הטבע מזל שמש ירח כוכב כלב חתול אש מים רוח אדמה ירושלים בראשית מלך מלכה דוד שלמה משה אהרן אברהם יצחק יעקב שרה רבקה רחל לאה נח אדם חוה שבת חג פסח סוכה חנוכה פורים יין לחם דבש תפוח ענב תמר רימון זית שקד גפן פרח עץ ים נהר הר גשם שלג ענן סערה שמים ארץ אור חושך יום לילה בוקר ערב שנה חודש שעה דקה סוד שיר ניגון מוזיקה ספר מילה אות קול שקט חלום תקווה אמונה חסד רחמים צדק משפט עוז גבורה כבוד פחד שמחה בכי צחוק חיוך דמעה לב נשמה גוף ראש עין אוזן פה יד רגל אצבע עור דם עצם שן לשון טוב רע גדול קטן חם קר חדש ישן מהר לאט קרוב רחוק פתח בית דלת חלון גג קיר שולחן כיסא מיטה מפתח ארון סיר צלחת כוס פרי ירק גבינה ביצה דג בשר עוף חלב קפה תה שוקולד עוגה צבע אדום כחול ירוק צהוב לבן שחור ורוד סגול זהב כסף ברזל אבן חול מדבר עמק אריה נמר דב פיל קוף סוס חמור פרה כבש עז יונה נשר דבורה פרפר חתן כלה שוק ספינה דרך שער גשר מגדל חומה עיר כפר קיץ חורף אביב סתיו תל כנרת סיני כרמל גליל נגב חומוס פלאפל שווארמה בורקס שקשוקה סביח טחינה זעתר פיתה במבה קוגל חלווה ערק כשר מצה חלה סופגניה מנורה שופר כיפה טלית מזוזה אתרוג לולב חמסה כותל סידור סדר מגילה דריידל מקווה שבועות כיפור תשרי ניסן אדר סיון תמוז אלול טבת שבט כסלו חשוון יוסף נועה יעל שיר מאיה דניאל אורי יונתן עומר איתי נועם תמר רות נעמי אסתר מרדכי המן שמשון גדעון אליהו שמואל אייל רן גיל ליאור עידו יאללה סבבה אחי בלגן חוצפה נו חבר חברה אילת חיפה צפת מצדה קיבוץ מושב צבר צהל כנסת שקל אגורה גולן ירדן ארבל נחל עכו יפו נתניה טבריה אבא אמא סבא סבתא ילד ילדה בן בת אח אחות תודה בבקשה סליחה גבינה מרק סלט שניצל פירה אורז עדשים כוסמת ריבה").split(" "))];
+const W=[...new Set(W0.concat(DICTW.split(" "),CWS.split(" ")))].filter(Boolean);
+const byV={};W0.forEach(w=>{const g=gem(w);(byV[g]=byV[g]||[]).push(w)});
 const cn=a=>{const o={};a.forEach(c=>o[c]=(o[c]||0)+1);return o};
 const pr=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
 const pal=s=>(s=String(s))===[...s].reverse().join("");
 const inn=(a,s)=>a.includes(s);
-function an(r){
-const x={r};x.ix=r.map(c=>A.indexOf(c));x.nv=x.ix.filter(i=>i<0).length;x.f=x.nv===0;
+function an(r,o){o=o||r;
+const x={r,o};x.ix=r.map(c=>A.indexOf(c));x.nv=x.ix.filter(i=>i<0).length;x.f=x.nv===0;x.nvo=o.filter(c=>c===VO).length;x.vidx=o.map((c,i)=>c===VO?i:-1).filter(i=>i>=0);
 x.v=x.ix.map(i=>i<0?0:V[i]);x.sum=x.v.reduce((a,b)=>a+b,0);x.L=r.filter(c=>c!==VO);x.cnt=cn(x.L);
 x.c=Object.values(x.cnt).sort((a,b)=>b-a).concat([0,0,0]);
 const u=[...new Set(x.ix.filter(i=>i>=0))].sort((a,b)=>a-b);let run=u.length?1:0,cur=1;
@@ -130,10 +156,11 @@ let ap=0,cc=0;d.forEach((v,i)=>{cc=Math.abs(v)>1?(i&&v===d[i-1]?cc+1:1):0;ap=Mat
 x.adj=0;x.adj3=false;x.sand=false;
 for(let i=0;i<5;i++)if(r[i]!==VO&&r[i]===r[i+1]){x.adj++;if(i<4&&r[i]===r[i+2])x.adj3=true}
 for(let i=0;i<4;i++)if(r[i]!==VO&&r[i]===r[i+2]&&r[i]!==r[i+1])x.sand=true;
-x.vs=false;for(let i=0;i<4;i++)if(r[i+1]===VO&&r[i]!==VO&&r[i]===r[i+2])x.vs=true;
-x.hw={};W.forEach(w=>{const n=norm(w);if(n.length<3||n.length>6)return;const k=cn([...n]);for(const c in k)if((x.cnt[c]||0)<k[c])return;(x.hw[n.length]=x.hw[n.length]||[]).push(w)});
+x.vs=false;for(let i=0;i<4;i++)if(o[i+1]===VO&&o[i]!==VO&&o[i]===o[i+2])x.vs=true;x.burger=false;for(let i=0;i<4;i++)if(o[i]===VO&&o[i+1]===VO&&o[i+2]===VO)x.burger=true;
+x.hx=[];W.forEach(w=>{const n=lt(w);if(n.length<3||n.length>6)return;const k=cn([...n]);for(const c in k)if((x.cnt[c]||0)<k[c])return;x.hx.push(w)});
+x.hw={};W0.forEach(w=>{const n=norm(w);if(n.length<3||n.length>6)return;const k=cn([...n]);for(const c in k)if((x.cnt[c]||0)<k[c])return;(x.hw[n.length]=x.hw[n.length]||[]).push(w)});
 x.hl=Math.max(0,...Object.keys(x.hw).map(Number));x.ha=[].concat(...Object.values(x.hw));
-x.ho={};x.hc2={};const rj=x.r.join("");W.forEach(w=>{const n=norm(w);if(n.length<3||n.length>6)return;let k=0;const pos=[];for(let i=0;i<6&&k<n.length;i++)if(x.r[i]===n[k]){pos.push(i);k++}if(k===n.length)(x.ho[n.length]=x.ho[n.length]||[]).push({w,pos});const st=rj.indexOf(n);if(st>=0)(x.hc2[n.length]=x.hc2[n.length]||[]).push({w,pos:Array.from({length:n.length},(_,i)=>st+i)})});
+x.ho={};x.hc2={};const rj=x.r.join("");W0.forEach(w=>{const n=norm(w);if(n.length<3||n.length>6)return;let k=0;const pos=[];for(let i=0;i<6&&k<n.length;i++)if(x.r[i]===n[k]){pos.push(i);k++}if(k===n.length)(x.ho[n.length]=x.ho[n.length]||[]).push({w,pos});const st=rj.indexOf(n);if(st>=0)(x.hc2[n.length]=x.hc2[n.length]||[]).push({w,pos:Array.from({length:n.length},(_,i)=>st+i)})});
 x.ol=Math.max(0,...Object.keys(x.ho).map(Number));x.cl=Math.max(0,...Object.keys(x.hc2).map(Number));x.tw=x.sum>0?(byV[x.sum]||[]):[];return x}
 const has=(x,s)=>{const k=cn([...s]);for(const c in k)if((x.cnt[c]||0)<k[c])return false;return true};
 const only=(x,s)=>x.f&&x.L.every(c=>inn(s,c));
@@ -149,16 +176,16 @@ function HL(g,x){const id=g.id,r=x.r;
 const th={pair:2,two:2,p3:2,full:2,quadh:2,dtrip:3,trip:3,quad:4,quint:5,six:6};
 if(th[id])return r.map((c,i)=>c!==VO&&x.cnt[c]>=th[id]?i:-1).filter(i=>i>=0);
 if(/^(stut|dstut|tstut)$/.test(id))return r.map((c,i)=>c!==VO&&(c===r[i+1]||c===r[i-1])?i:-1).filter(i=>i>=0);
-if(id==="sand"||id==="vsw"){for(let i=0;i<4;i++)if(r[i]===r[i+2]&&(id==="sand"?r[i]!==VO&&r[i]!==r[i+1]:r[i]!==VO&&r[i+1]===VO))return[i,i+1,i+2]}
+if(id==="sand"||id==="vsw"){const q=id==="vsw"?x.o:r;for(let i=0;i<4;i++)if(q[i]===q[i+2]&&(id==="sand"?q[i]!==VO&&q[i]!==q[i+1]:q[i]!==VO&&q[i+1]===VO))return[i,i+1,i+2]}
 if(id==="bookend"||id==="vend")return[0,5];
-if(/^v[1-6]$/.test(id))return r.map((c,i)=>c===VO?i:-1).filter(i=>i>=0);
+if(/^v[1-6]$/.test(id))return x.vidx;if(id==="vjp")return x.vidx;if(id==="burg"){const o=x.o;for(let i=0;i<4;i++)if(o[i]===VO&&o[i+1]===VO&&o[i+2]===VO)return[i,i+1,i+2]}
 if(id==="lad"||id==="lad4"){const m=id==="lad4"?3:2;return drun(x.d,v=>v===1,m).concat(drun(x.d,v=>v===-1,m))}
 if(/^ap[4-6]$/.test(id)){for(let s=0;s<x.d.length;s++){const st=x.d[s];if(Math.abs(st)<2)continue;let e=s;while(x.d[e+1]===st)e++;if(e-s+1>=+id[2]-1)return Array.from({length:e-s+2},(_,k)=>s+k)}}
 if(/^st[3-6]$/.test(id)){const u=[...new Set(x.ix.filter(i=>i>=0))].sort((a,b)=>a-b);let bs=0,bl=0,cs=0;u.forEach((v,i)=>{if(i&&v!==u[i-1]+1)cs=i;if(i-cs+1>bl){bl=i-cs+1;bs=cs}});const lo=u[bs],hi=u[bs]+bl-1;return x.ix.map((v,i)=>v>=lo&&v<=hi?i:-1).filter(i=>i>=0)}
 if(/^h[3-6]$/.test(id))return pick(x,norm(x.hw[+id[1]][0]));
-if(/^w[srf]$/.test(id))return[...new Set([].concat(...x.ha.slice(0,3).map(w=>pick(x,norm(w)))))];
+if(id==="wsp")return[...new Set([].concat(...x.hx.slice(0,2).map(w=>pick(x,lt(w)))))];if(/^w[srf]$/.test(id))return[...new Set([].concat(...x.ha.slice(0,3).map(w=>pick(x,norm(w)))))];
 if(id==="self"){const m=x.tw.filter(w=>x.ha.includes(w));return pick(x,norm(m[0]))}
-const sets={mfd:"מפדומ",ao:"את",ab:"אב",chi:"חי",yhvh:"יהוה",mom:"אמש",look3:"החת",amri:"אימרי"};
+const sets={mfd:"מפדומ",ao:"את",ab:"אב",chi:"חי",yhvh:"יהוה",mom:"אמש",look3:"החת",amri:"אימרי",nic:"ניקול",hov:"הובר",gry:"גרייצי",shv:"שבותה",bibi:"ביבי",mik:"מיקמק",mog:"מוגובי",sbn:"וה"};
 if(sets[id])return pick(x,sets[id]);
 if(id==="look")return pick(x,LK.find(p=>has(x,p)));
 if(id==="snd")return pick(x,SN.find(p=>has(x,p)));
@@ -174,9 +201,11 @@ if(id==="nbr")return[...new Set(x.d.flatMap((v,i)=>Math.abs(v)===1?[i,i+1]:[]))]
 if(WD[id])return wpos(x,WD[id])||[];if(id==="ss67")return wpos(x,"שששבע")||[];
 if(/^o[3-5]$/.test(id))return x.ho[+id[1]][0].pos;if(/^c[3-6]$/.test(id))return x.hc2[+id[1]][0].pos;
 if(id==="dow")return[0];if(id==="sofe")return[5];if(id==="sofp")return r.map((c,i)=>c!==VO&&"כמנפצ".includes(c)?i:-1).filter(i=>i>=0);if(id==="ngs")return pick(x,"נגהש");
+if(CWM[id])return CWM[id].o?(wpos(x,CWM[id].he)||[]):(wpos(x,CWM[id].he)||pick(x,CWM[id].need));
+if(id==="fz")return pick(x,lt(fzl(x)[0]));if(id==="atom")return pick(x,atom(x)[1]);if(id==="sbl")return wpos(x,"ששבש")||[];
 if(id==="plain")return[];
 return allp(x)}
-function mini(r,hi,sm,anim){const d=document.createElement("div");d.className="mr"+(sm?" sm":"");[...r].forEach((c,i)=>{const e=document.createElement("span");e.className="mt"+(!anim&&hi.includes(i)?" g":"")+(c===VO?" vv":"");e.textContent=c;d.appendChild(e)});
+function mini(r,hi,sm,anim,vcs){const d=document.createElement("div");d.className="mr"+(sm?" sm":"");[...r].forEach((c,i)=>{const e=document.createElement("span");e.className="mt"+(!anim&&hi.includes(i)?" g":"")+(c===VO?" vv":"")+(vcs&&vcs.has(i)?" vcc":"");e.textContent=c;d.appendChild(e)});
 if(anim){const tl=[...d.children],list=[...hi].sort((a,b)=>a-b);list.forEach((idx,k)=>setTimeout(()=>{const e=tl[idx];e.classList.add("flip");setTimeout(()=>e.classList.add("g"),270);setTimeout(()=>e.classList.remove("flip"),600)},anim.start+k*anim.step))}return d}
 const eqn=x=>{for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)for(let k=0;k<6;k++)if(k!==i&&k!==j&&x.v[i]>0&&x.v[j]>0&&x.v[i]+x.v[j]===x.v[k])return[i,j,k];return null};
 const echo4=x=>{for(let i=0;i<3;i++){const r=x.r;if(r[i]!==VO&&r[i+1]!==VO&&r[i]===r[i+2]&&r[i+1]===r[i+3]&&r[i]!==r[i+1])return[i,i+1,i+2,i+3]}return null};
@@ -185,9 +214,9 @@ const mesa=x=>{if(!x.f)return null;for(let i=0;i<3;i++)if(x.ix[i]<x.ix[i+1]&&x.i
 const spy=n=>{const d=[...""+n].map(Number);return n>=10&&d.reduce((a,b)=>a+b)===d.reduce((a,b)=>a*b)};
 const hrs=n=>n>=10&&n%[...""+n].reduce((a,b)=>a+ +b,0)===0;
 const WS=["ש","ש","ש","ב","ע"];
-const wpos=(x,w)=>{const n=norm(w),pos=[];let k=0;for(let i=0;i<6&&k<n.length;i++)if(x.r[i]===n[k]){pos.push(i);k++}return k===n.length?pos:null};
+const wpos=(x,w)=>{const n=lt(w),pos=[];let k=0;for(let i=0;i<6&&k<n.length;i++)if(x.r[i]===n[k]){pos.push(i);k++}return k===n.length?pos:null};
 const SUMIDS=new Set(["prime","r100","mir","rep","seqd","sqr","cube","tri","fib","p2","l7","chai","ls","k1","big","col","tiny","micro","pow7","spy","emer","dozen","elev","tw1","tw2","tw3","self","see"]);
-function calcLine(g,x){const id=g.id;if(!(SUMIDS.has(id)||/^(s|n|br)\d+$/.test(id)))return"";
+function calcLine(g,x){const id=g.id;if(!(SUMIDS.has(id)||/^(s|n|br|z)\d+$/.test(id)))return"";
 const v=x.v,sum=x.sum;let t;
 if(id==="see"){t=(v[0]+" + "+v[1]+" + "+v[2]+" = "+(v[0]+v[1]+v[2]))+"  |  "+(v[3]+" + "+v[4]+" + "+v[5]+" = "+(v[3]+v[4]+v[5]));return t}
 t=v.join(" + ")+" = "+sum;
@@ -287,7 +316,7 @@ b("lip","👄","שפתיות","Labials",4,1,"All letters from בומפ",x=>only(
 b("ton","👅","לשוניות","Dentals",4,1,"All letters from דטלנת",x=>only(x,"דטלנת"));
 b("sib","🐍","שרקניות","Sibilants",4,1,"All letters from זסשצר",x=>only(x,"זסשצר"));
 b("look3","🕶️","שלישיית דומות","Lookalike Trio",3,1,"Contains ה, ח and ת",x=>has(x,"החת"));
-b("amri","🪄","אימרי","The Creator",5,1,"Your letters contain אימרי, the creator of this game!",x=>has(x,"אימרי")&&(x.r.join("").includes("אימרי")?"Spelled out in perfect order: אימרי!":"Hidden in your letters: אימרי"));
+b("amri","🪄","אימרי","The Creator",6,1,"Your letters contain אימרי, the creator of this game!",x=>has(x,"אימרי")&&(x.r.join("").includes("אימרי")?"Spelled out in perfect order: אימרי!":"Hidden in your letters: אימרי"));
 [[21,"♠️","בלאק ג׳ק","Blackjack",3],[42,"🌌","התשובה","Meaning of Life",4],[50,"🥈","חצי מאה","Semi-Century",3],[69,"😏","נייס","Nice",3],[75,"🕰️","שלושה רבעים","Three-Quarter Century",3],[86,"🍽️","שמונים ושש","Eighty-Six",3],[100,"💯","מאה","Century",3],[404,"🚫","שגיאה 404","Error 404",4],[128,"🌈","חזקה שביעית","7th Power",4],[67,"🤷","שישים ושבע","Six Seven (67)",3]].forEach(a=>b("n"+a[0],a[1],a[2],a[3],a[4],1,"The sum is exactly "+a[0],sm(n=>n===a[0])));
 b("ouro","🐍","אורובורוס","Ouroboros",5,1,"Consecutive letters that loop from ת back to א",x=>x.f&&(x.ix.every((v,i)=>i===0||(v-x.ix[i-1]+22)%22===1)||x.ix.every((v,i)=>i===0||(x.ix[i-1]-v+22)%22===1)));
 b("pow7","7️⃣","חזקת שבע","Power of Seven",4,1,"The sum is 49 or 343",sm(n=>n===49||n===343));
@@ -311,7 +340,7 @@ b("dozen","🍩","תריסר","Dozen",1,0,"Sum is a multiple of 12",sm(n=>n%12==
 b("elev","🕚","אחד עשר","Eleven",1,0,"Sum is a multiple of 11",sm(n=>n%11===0));
 const EL=[[1,"מימן","Hydrogen","💧"],[2,"הליום","Helium","🎈"],[3,"ליתיום","Lithium","🔋"],[4,"בריליום","Beryllium","💎"],[5,"בור","Boron","🧪"],[6,"פחמן","Carbon","✏️"],[7,"חנקן","Nitrogen","❄️"],[8,"חמצן","Oxygen","🫧"],[9,"פלואור","Fluorine","🦷"],[10,"ניאון","Neon","💡"],[20,"סידן","Calcium","🥛"],[30,"אבץ","Zinc","🔩"],[40,"זירקוניום","Zirconium","💍"],[50,"בדיל","Tin","🥫"],[60,"ניאודימיום","Neodymium","🧲"],[70,"איטרביום","Ytterbium","🔦"],[80,"כספית","Mercury","🌡️"],[90,"תוריום","Thorium","☢️"],[100,"פרמיום","Fermium","⚗️"]];
 const elf=x=>EL.filter(e=>(x.cnt[A[V.indexOf(e[0])]]||0)>=1);
-b("elem","⚗️","טבלה מחזורית","Periodic Table",0,0,"5+ different letters that are atomic numbers (א=1 H … ק=100 Fm): 25 per element",x=>{const f=elf(x);return f.length>=5&&f.map(e=>e[1]+" ("+e[0]+")").join(" · ")});B[B.length-1].pf=x=>25*elf(x).length;
+b("elem","⚗️","טבלה מחזורית","Periodic Table",0,0,"5+ different letters that are atomic numbers (א=1 H … ק=100 Fm): 25 per element",x=>{const f=elf(x);return f.length>=5&&f.map(e=>e[1]+" ("+e[0]+")").join(" · ")});B[B.length-1].pf=x=>25*elf(x).length;B[B.length-1].per="el";
 const wo=(x,k,n)=>x[k]===n&&(k==="ol"?x.ho:x.hc2)[n].slice(0,3).map(o=>o.w).join(" · ");
 b("o3","🔖","מילה בסדר","In Order",2,0,"A 3-letter word reads in order (letters may be apart)",x=>wo(x,"ol",3));
 b("o4","📑","מילה בסדר ארוכה","In Order 4",3,0,"A 4-letter word reads in order",x=>wo(x,"ol",4));
@@ -346,14 +375,39 @@ b("cab","🚃","קרון אחרון","Caboose",0,0,"The last letter is worth les
 b("lend","🍀","סיום מזל","Lucky Ending",0,0,"The sum ends in 7",sm(n=>n%10===7));
 // VOIDS
 b("ss67","6️⃣","שש שבע","Six Seven",5,1,"שש שבע spelled in order: ש ש ש ב ע",x=>!!wpos(x,"שששבע")&&"שש שבע!");
-b("v1","🕳️","חלל","Void",1,0,"One tile rolled nothing. Score ×1.5",x=>x.nv===1);
-b("v2","🌑","חללים כפולים","Twin Voids",2,0,"Two voids. Score ×2.25",x=>x.nv===2);
-b("v3","☄️","אדון החלל","Voidlord",3,0,"Three voids",x=>x.nv===3);
-b("v4","🌌","תהום","The Abyss",4,0,"Four voids",x=>x.nv===4);
-b("v5","🧿","כמעט כלום","Almost Nothing",5,0,"Five voids",x=>x.nv===5);
-b("v6","🪐","חלל מוחלט","Absolute Void",5,0,"Nothing but void",x=>x.nv===6);
-b("vend","🚪","חללי קצה","Void Bookends",3,1,"Void on both ends",x=>x.r[0]===VO&&x.r[5]===VO&&x.nv<6);
+b("v1","🕳️","חלל","Void",1,0,"One tile rolled nothing. It gets a power. Score ×2",x=>x.nvo===1);
+b("v2","🌑","חללים כפולים","Twin Voids",2,0,"Two voids, two powers. Score ×4",x=>x.nvo===2);
+b("v3","☄️","אדון החלל","Voidlord",3,0,"Three voids",x=>x.nvo===3);
+b("v4","🌌","תהום","The Abyss",4,0,"Four voids",x=>x.nvo===4);
+b("v5","🧿","כמעט כלום","Almost Nothing",5,0,"Five voids",x=>x.nvo===5);
+b("v6","🪐","חלל מוחלט","Absolute Void",5,0,"Nothing but void",x=>x.nvo===6);
+b("vend","🚪","חללי קצה","Void Bookends",3,1,"Void on both ends",x=>x.o[0]===VO&&x.o[5]===VO&&x.nvo<6);
 b("vsw","🫥","כריך חלל","Void Sandwich",3,1,"A letter, a void, the same letter",x=>x.vs);
+// ===== v3: DEV TIER, SPECIALS, PACKS =====
+const nmb=(id,ic,he,en,rar,w,dn)=>{b(id,ic,he,en,rar,1,"Your letters contain "+he+" (any order). Spelled in order is a sight to see.",x=>has(x,lt(w))&&(wpos(x,w)?"Spelled in perfect order: "+he+"!":"Hidden in your letters: "+he));if(dn)B[B.length-1].dn=dn};
+nmb("nic","🎀","ניקול","Nicole",6,"ניקול");
+b("hov","🧹","הובר","Hoover",6,1,"הובר spelled in order: ה ו ב ר",x=>!!wpos(x,"הובר")&&"Spelled in order: הובר");
+nmb("gry","🌟","גרייצי","Graycie",6,"גרייצי");
+nmb("shv","🎉","שבותה","Shvuta",5,"שבותה","נכנסה השבותה, זה הזמן להנות!");
+nmb("bibi","🇮🇱","ביבי","Bibi",3,"ביבי");
+nmb("mik","🌀","מיקמק","Mikmak",5,"מיקמק");
+nmb("mog","🐸","מוגובי","Mugobi",5,"מוגובי");
+b("burg","🍔","המבורגר של כלום","Nothing Burger",5,1,"Three voids touching. Absolutely nothing, three times in a row",x=>x.burger&&"Three voids in a row. Nothing burger.");
+b("sbl","🎲","שש בש","Shesh Besh (letters)",4,0,"ש ש ב ש in order, like the backgammon call",x=>!!wpos(x,"ששבש")&&"ש ש ב ש !");
+b("sbn","🎲","שש בש","Shesh Besh (numbers)",1,0,"Contains ו (6) and ה (5): the six and the five",x=>has(x,"וה")&&"שש (ו=6) + בש (ה=5)");
+{const g=B.find(g=>g.id==="n21");g.sec=0;g.d="Sum of exactly 21: Blackjack!"}
+const RX=[["H₂O₂ · hydrogen peroxide","אאחח"],["NH₃ · ammonia","זאאא"],["3 He → C · triple-alpha fusion","בבבו"],["CH₄ · methane","ואאאא"],["Li + H → 2 He · the first split atom","אגבב"]];
+const atom=x=>RX.find(r=>has(x,r[1]));
+b("atom","⚛️","תגובה אטומית","Atomic Reaction",4,1,"Your periodic-table letters combine into a real reaction (א=H, ב=He, ג=Li, ו=C, ז=N, ח=O)",x=>{const r=atom(x);return r&&r[0]});
+const fzl=x=>FZ.filter(w=>has(x,lt(w)));
+b("fz","🧐","מילה פלצנית","Pretentious Word",3,0,"Contains a fancy old word: קולמוס, שזלונג, גומץ and friends",x=>{const f=fzl(x);return f.length>0&&f.slice(0,3).join(" · ")});
+b("wsp","🔍","מוצא מילים","Word Spotter",0,0,"Any hidden Hebrew word: +25 נקודות per word found",x=>x.hx.length>0&&x.hx.slice(0,4).join(" · "));B[B.length-1].pf=x=>25*Math.min(x.hx.length,12);B[B.length-1].per="word";
+ZS.forEach(a=>b("z"+a[0],a[1],a[2],a[3],a[4],1,"The sum is exactly "+a[0],sm(n=>n===a[0])));
+const CWM={};
+CW.forEach((a,i)=>{const id="cw"+i,he=a[1],need=a[5],ord=a[6]==="o",io=lt(he)===need,base=R[a[4]][2];CWM[id]={he,need,o:ord};
+b(id,a[0],he,a[2],a[4],0,ord?a[3]+": "+he+" reads in order in your roll":a[3]+": all the letters of "+he+(io?" (any order; in order = ×3 points)":" (its distinct letters, any order)"),
+x=>{if(ord)return !!wpos(x,he)&&a[3]+" · "+he;if(!has(x,need))return false;return a[3]+" · "+he+(io&&wpos(x,he)?" · IN ORDER ×3":"")});
+B[B.length-1].pf=x=>(!ord&&io&&wpos(x,he))?base*3:base});
 b("plain","🥛","רגיל","Plain Roll",0,0,"Nothing special. Vanilla.",()=>false);
 const pts=g=>g.p||R[g.rar][2];
 const TH=R.map(r=>r[3]);
@@ -370,40 +424,69 @@ try{found=JSON.parse(lsg("rm2-found")||"[]")}catch(e){}
 const RND=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}};
 const roll6=rnd=>Array.from({length:6},()=>rnd()<VP?VO:A[Math.floor(rnd()*22)]);
 const tl=(r,vv)=>{const t=$("tiles");t.innerHTML="";for(let i=0;i<6;i++){const d=document.createElement("div");d.className="tile"+(r?"":" wait");d.innerHTML='<span class="l">'+(r?r[i]:"")+'</span><span class="v">'+(r?vv(r[i]):"")+"</span>";t.appendChild(d)}};
-const vl=c=>c===VO?"VOID ×1.5":V[A.indexOf(c)];
-function land(e,c){e.classList.remove("rolling");e.firstChild.textContent=c;e.lastChild.textContent=vl(c);e.classList.add("land");if(c===VO){e.classList.add("void");setTimeout(()=>e.classList.add("gone"),2200)}}
+const vl=c=>c===VO?"VOID ×"+VM:V[A.indexOf(c)];
+function land(e,c){e.classList.remove("rolling");e.firstChild.textContent=c;e.lastChild.textContent=vl(c);e.classList.add("land");if(c===VO)e.classList.add("void")}
 function renderBook(){
 $("leg").innerHTML=R.map(r=>'<span class="chip" style="--c:'+r[1]+'">'+r[0]+" "+r[4]+" · "+r[2]+" נקודות</span>").join("");
 let h="",n=0;[...B].filter(g=>g.id!=="plain").sort((a,c)=>c.rar-a.rar).forEach(g=>{const f=found.includes(g.id);if(f)n++;
-h+='<div class="bk'+(f?"":" no")+'" style="--c:'+R[g.rar][1]+'">'+(f||!g.sec?"<b>"+g.ic+" "+g.he+"</b><br>"+g.en+"<br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · "+pts(g)+" נקודות"+(g.pf?" לכל יסוד":"")+"</i><br>"+g.d:"<b>❓ ???</b><br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · secret</i>")+"</div>"});
+h+='<div class="bk'+(f?"":" no")+'" style="--c:'+R[g.rar][1]+'">'+(f||!g.sec?"<b>"+g.ic+" "+g.he+"</b><br>"+g.en+"<br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · "+pts(g)+" נקודות"+(g.per?(g.per==="word"?" לכל מילה":" לכל יסוד"):"")+"</i><br>"+g.d:"<b>❓ ???</b><br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · secret</i>")+"</div>"});
 $("book").innerHTML=h;$("booksum").textContent="Badge book ("+n+"/"+(B.length-1)+")"}
 function play(daily){
-if(busy)return;busy=true;$("roll").disabled=true;$("badges").innerHTML="";$("final").classList.remove("show");$("sumline").textContent="";
+if(busy)return;busy=true;$("roll").disabled=true;$("badges").innerHTML="";$("final").classList.remove("show");$("sumline").textContent="";$("vpl").innerHTML="";
 const r=roll6(RND);tl();
 const els=[...document.querySelectorAll(".tile")];
 (function go(i){if(i>=6){setTimeout(()=>reveal(r,daily,true),700);return}
 const e=els[i];e.classList.remove("wait");e.classList.add("rolling");e.firstChild.textContent="?";const T0=performance.now(),D=1500;
 (function step(){const n=performance.now();if(n>=T0+D){land(e,r[i]);setTimeout(()=>go(i+1),550);return}
 const p=(n-T0)/D;e.firstChild.textContent=Math.random()<.05?VO:A[Math.floor(Math.random()*22)];setTimeout(step,45+380*p*p*p)})()})(0)}
-function reveal(r,daily,anim){
-const x=an(r),got=[];
-B.forEach(g=>{if(g.id==="plain")return;const t=g.fn(x);if(t)got.push({g,d:typeof t==="string"?t:g.d,pt:g.pf?g.pf(x):pts(g)})});
-if(!got.length)got.push({g:B[B.length-1],d:B[B.length-1].d,pt:pts(B[B.length-1])});
+const PW=[
+{k:"wild",ic:"🃏",he:"קלף פרוע",en:"Wild",w:2},
+{k:"mut",ic:"🧬",he:"מוטציה",en:"Mutation",w:2},
+{k:"cor",ic:"💀",he:"השחתה",en:"Corruption",w:3},
+{k:"ovl",ic:"⚡",he:"עומס יתר",en:"Overload",w:3},
+{k:"jp",ic:"🎰",he:"קופת החלל",en:"Jackpot",w:2}];
+const JP=3000,OVL=4,JPG={id:"vjp",ic:"🎰",he:"קופת החלל",en:"Void Jackpot",rar:4,sec:0,d:"A void paid out",p:JP,syn:1};
+const pickPw=rng=>{let t=PW.reduce((a,p)=>a+p.w,0)*rng(),i=0;for(;i<PW.length-1;i++){t-=PW[i].w;if(t<0)break}return PW[i]};
+function earn(x){const got=[];B.forEach(g=>{if(g.id==="plain")return;const t=g.fn(x);if(t)got.push({g,d:typeof t==="string"?t:g.d,pt:g.pf?g.pf(x):pts(g)})});
+if(!got.length){const p=B.find(g=>g.id==="plain");got.push({g:p,d:p.d,pt:pts(p)})}return got}
+const tot=got=>got.reduce((a,o)=>a+o.pt,0)*(1+0.1*Math.max(0,got.filter(o=>!o.g.p).length-1));
+function build(r){
+const rng=seed("vp|"+r.join(""));const pw=[];r.forEach((c,i)=>{if(c===VO)pw.push({i,p:pickPw(rng)})});
+const eff=r.slice(),vc=new Set(),val=e=>tot(earn(an(e,r))),fizz=o=>{o.p=PW[4];o.fz=1};
+pw.forEach(o=>{
+if(o.p.k==="wild"){let best=val(eff),bl=[];for(let k=0;k<22;k++){const e=eff.slice();e[o.i]=A[k];const v=val(e);if(v>best){best=v;bl=[A[k]]}else if(v===best&&bl.length)bl.push(A[k])}
+if(bl.length){o.to=bl[Math.floor(rng()*bl.length)];o.from=VO;eff[o.i]=o.to;vc.add(o.i)}else fizz(o)}
+else if(o.p.k==="mut"){let best=val(eff),cand=[];for(let j=0;j<6;j++){if(eff[j]===VO||vc.has(j))continue;const ai=A.indexOf(eff[j]);for(const sg of[-1,1]){const k=ai+sg;if(k<0||k>21)continue;const e=eff.slice();e[j]=A[k];const v=val(e);if(v>best){best=v;cand=[[j,A[k]]]}else if(v===best&&cand.length)cand.push([j,A[k]])}}
+if(cand.length){const c=cand[Math.floor(rng()*cand.length)];o.j=c[0];o.from=eff[c[0]];o.to=c[1];eff[c[0]]=c[1];vc.add(c[0])}else fizz(o)}});
+const x=an(eff,r),got=earn(x);
+pw.forEach(o=>{if(o.p.k==="cor"){const c=got.filter(q=>!q.cor&&!q.g.syn).sort((a,b)=>b.pt-a.pt)[0];if(c){c.cor=true;c.pt*=3;o.bhe=c.g.he}else fizz(o)}});
+pw.forEach(o=>{if(o.p.k==="jp")got.push({g:JPG,d:JPG.d,pt:JP,syn:1})});
 got.sort((a,c)=>a.g.rar-c.g.rar);
-const base=got.reduce((a,o)=>a+o.pt,0),bm=1+0.1*Math.max(0,got.filter(o=>!o.g.p).length-1),vm=Math.pow(VM,x.nv),fin=Math.round(base*bm*vm),ti=tierBy(fin),tc=R[ti][1];
-$("sumline").innerHTML="Gematria sum: <b>"+x.sum+"</b>"+(x.nv?" · "+x.nv+" void"+(x.nv>1?"s":"")+" (×"+vm.toFixed(2)+")":"");
-const ct=$("badges");ct.innerHTML="";
-let tt=400;const NB=got.length,gap=(i,g)=>{const t=NB>1?i/(NB-1):1;return Math.round(1500+3500*t*t+[0,0,400,1000,1800,2800][g.rar])};
-const hiT=idx=>document.querySelectorAll(".tile").forEach((e,i)=>e.classList.toggle("hi",idx.includes(i)));
+pw.forEach(o=>{const k=o.p.k;o.msg=k==="wild"?"∅ became <b>"+o.to+"</b>":k==="mut"?o.from+" mutated into <b>"+o.to+"</b>":k==="cor"?"<b>"+o.bhe+"</b> corrupted: points ×3":k==="ovl"?"multiplier ×"+OVL+" instead of ×"+VM:(o.fz?"nothing to improve · ":"")+"<b>+"+JP+"</b> נקודות"});
+const base=got.reduce((a,o)=>a+o.pt,0),bm=1+0.1*Math.max(0,got.filter(o=>!o.g.p).length-1),vm=pw.reduce((a,o)=>a*(o.p.k==="ovl"?OVL:VM),1),fin=Math.round(base*bm*vm);
+const ti=Math.max(tierBy(fin),got.some(o=>o.g.rar===6)?6:0);
+return{x,got,pw,vc,eff,base,bm,vm,fin,ti}}
+const fmx=n=>String(+n.toFixed(2));
+function applyPower(o,anim){
+const T=[...document.querySelectorAll(".tile")],ln=document.createElement("div");ln.className="vl";ln.innerHTML=o.p.ic+" <b>"+o.p.he+"</b> <small>"+o.p.en+"</small> · "+o.msg;$("vpl").appendChild(ln);
+const chg=(e,c)=>{const f=()=>{e.firstChild.textContent=c;e.lastChild.textContent=V[A.indexOf(c)];e.classList.remove("void");e.classList.add("vc")};if(anim){e.classList.add("vflip");setTimeout(f,330);setTimeout(()=>e.classList.remove("vflip"),720)}else f()};
+const zap=e=>{e.lastChild.textContent=o.p.ic;if(anim){e.classList.add("vzap");setTimeout(()=>e.classList.remove("vzap"),950)}};
+if(o.p.k==="wild")chg(T[o.i],o.to);else{zap(T[o.i]);if(o.p.k==="mut")chg(T[o.j],o.to)}}
+function reveal(r,daily,anim){
+const R6=build(r),x=R6.x,got=R6.got,base=R6.base,bm=R6.bm,vm=R6.vm,fin=R6.fin,ti=R6.ti,tc=R[ti][1],SP=anim?0.7:1;
+$("sumline").innerHTML="Gematria sum: <b>"+x.sum+"</b>"+(x.nvo?" · "+x.nvo+" void"+(x.nvo>1?"s":"")+" (×"+fmx(vm)+")":"");
+const ct=$("badges");ct.innerHTML="";$("vpl").innerHTML="";
+let tt=400;R6.pw.forEach((o,k)=>{setTimeout(()=>applyPower(o,anim),anim?tt:0);tt+=Math.round(1500*SP)});if(R6.pw.length)tt+=Math.round(300*SP);
+const NB=got.length,gap=(i,g)=>{const t=NB>1?i/(NB-1):1;return Math.round(SP*(1500+3500*t*t+[0,0,400,1000,1800,2800,3800][g.rar]))};
 let hadC=false,sepD=false;got.forEach((o,gi)=>{const g=o.g,at=anim?tt:0;tt+=gap(gi,g);setTimeout(()=>{const c=R[g.rar][1];
-{const d=document.createElement("div");d.className="bd r"+g.rar+(g.sec?" sec":"");d.style.setProperty("--c",c);
-d.innerHTML='<div class="ic">'+g.ic+'</div><div class="tx"><span class="tag">'+R[g.rar][0]+" · "+R[g.rar][4]+(g.sec?" · Secret":"")+"</span><br><b>"+g.he+"</b> <small style='display:inline'>"+g.en+"</small><small>"+o.d+'</small>'+(calcLine(g,x)?'<small class="cl">'+calcLine(g,x)+"</small>":"")+'</div><div class="pts">+'+o.pt+"<small>נקודות</small></div>";
-d.querySelector(".tx").appendChild(mini(x.r,HL(g,x),false,anim?{start:700,step:230+80*g.rar}:null));if(g.rar===0)hadC=true;else if(hadC&&!sepD){sepD=true;const sp=document.createElement("div");sp.className="sep";ct.appendChild(sp)}ct.appendChild(d)}
-if(!found.includes(g.id)&&g.id!=="plain")found.push(g.id)},at)});
+{const d=document.createElement("div");d.className="bd r"+g.rar+(g.sec?" sec":"")+(o.cor?" cor":"");d.style.setProperty("--c",c);
+d.innerHTML='<div class="ic">'+g.ic+'</div><div class="tx"><span class="tag">'+R[g.rar][0]+" · "+R[g.rar][4]+(g.sec?" · Secret":"")+(o.cor?" · ∅ Corrupted ×3":"")+"</span><br><b>"+g.he+"</b> <small style='display:inline'>"+g.en+"</small><small>"+o.d+'</small>'+(g.dn?'<small class="dn">💬 Dev note: '+g.dn+"</small>":"")+(calcLine(g,x)?'<small class="cl">'+calcLine(g,x)+"</small>":"")+'</div><div class="pts">+'+o.pt+"<small>נקודות</small></div>";
+d.querySelector(".tx").appendChild(mini(x.r,HL(g,x),false,anim?{start:Math.round(700*SP),step:Math.round((230+80*g.rar)*SP)}:null,R6.vc));if(g.rar===0)hadC=true;else if(hadC&&!sepD){sepD=true;const sp=document.createElement("div");sp.className="sep";ct.appendChild(sp)}ct.appendChild(d)}
+if(!g.syn&&!found.includes(g.id)&&g.id!=="plain")found.push(g.id)},at)});
 setTimeout(()=>{
 lss("rm2-found",JSON.stringify(found));renderBook();
 const f=$("final");f.style.setProperty("--t",tc);$("tier").textContent=R[ti][4]+" roll · "+R[ti][0];
-$("calc").textContent="Badges "+base+" × "+bm.toFixed(1)+" bonus"+(x.nv?" × "+vm.toFixed(2)+" void":"")+" = "+fin+" נקודות";
+$("calc").textContent="Badges "+base+" × "+bm.toFixed(1)+" bonus"+(x.nvo?" × "+fmx(vm)+" void":"")+" = "+fin+" נקודות";
 f.classList.add("show");document.querySelectorAll(".tile").forEach(e=>{e.style.setProperty("--t",tc);e.classList.add("glow")});
 const t0=performance.now(),dur=anim?1400:1;(function st(n){const p=Math.min(1,(n-t0)/dur);$("score").textContent=Math.round(fin*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)})(t0);
 let best=+lsg("rm2-best")||0;if(fin>best){best=fin;lss("rm2-best",best)}
@@ -411,10 +494,10 @@ $("best").textContent="Best score: "+best;
 if(daily){lss("rm2-day",today);lss("rm2-res",JSON.stringify({r}))}
 last={r,got,fin,T:R[ti][0],daily,sum:x.sum,ti,ic:got.map(o=>o.g.ic).slice(0,10).join(''),n:got.length};updRank();if(daily)submit();
 $("roll").textContent="Rolled today ✓";$("roll").disabled=true;busy=false;if(daily){$("sub").textContent="You rolled today ✓";rolledToday=true;tickTimer()}
-if(anim)f.scrollIntoView({behavior:"smooth",block:"nearest"})},anim?tt+400:0)}
+if(anim)f.scrollIntoView({behavior:"smooth",block:"nearest"})},anim?tt+Math.round(400*SP):0)}
 let DB=null,UID=null,cur=[];
 const srt=()=>cur.filter(o=>/^[אבגדהוזחטיכלמנסעפצקרשת∅]{6}$/.test(o.letters||"")&&Number.isFinite(o.score)).sort((a,b)=>b.score-a.score);
-const tc=n=>R[Math.max(0,Math.min(5,+n||0))][1];
+const tc=n=>R[Math.max(0,Math.min(R.length-1,+n||0))][1];
 function updRank(){const e=$("rank");if(!last||!DB){e.textContent="";return}const o=srt().filter(q=>q.id!==UID);e.textContent=(last.daily?"Rank ":"Would rank ")+"#"+(o.filter(q=>q.score>last.fin).length+1)+" of "+(o.length+1)+" today"}
 let tab="today",allT=[],NAME=(lsg("rm2-name")||"").slice(0,16);
 const okL=o=>/^[אבגדהוזחטיכלמנסעפצקרשת∅]{6}$/.test(o||"");
@@ -438,9 +521,9 @@ const nb=(o.best||0)>=last.fin?{}:{best:last.fin,bl:L6,bt:last.ti,bd:today};awai
 $("nm").value=NAME;
 $("nmb").onclick=async()=>{NAME=$("nm").value.trim().slice(0,16);lss("rm2-name",NAME);$("nmb").textContent="Saved ✓";setTimeout(()=>$("nmb").textContent="Save",1400);
 if(DB&&UID){try{const ref=DB.doc("rolls/"+UID),sn=await ref.get();if(sn.exists)await ref.update({name:NAME})}catch(e){}}};
-const restore=r=>{tl(r,vl);document.querySelectorAll(".tile").forEach((e,i)=>{e.classList.remove("wait");e.classList.add("land");if(r[i]===VO)e.classList.add("void","gone")});busy=true;reveal(r,true,false)};
+const restore=r=>{tl(r,vl);document.querySelectorAll(".tile").forEach((e,i)=>{e.classList.remove("wait");e.classList.add("land");if(r[i]===VO)e.classList.add("void")});busy=true;reveal(r,true,false)};
 const withTO=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
-tl();$("sub").textContent="Your roll for "+today+" · tiles can roll ∅ Void (×1.5 each)";renderBook();
+tl();$("sub").textContent="Your roll for "+today+" · ∅ Void tiles carry powers (×2 each)";renderBook();
 (async()=>{let mine=null;
 try{if(typeof claude!=="undefined"){const[d,u]=await withTO(Promise.all([claude.use("db"),claude.use("user")]),4000)||[null,null];UID=u?await u.id():null;
 if(d){DB=d;if(UID){try{const sn=await withTO(DB.doc("rolls/"+UID).get(),4000);if(sn&&sn.exists){const o=sn.data();if(o.day===today&&okL(o.letters))mine=[...o.letters]}}catch(e){}}
@@ -449,8 +532,9 @@ DB.collection("rolls").orderBy("best","desc").limit(10).onSnapshot(sn=>{allT=sn.
 let loc=null;if(lsg("rm2-day")===today){try{const q=JSON.parse(lsg("rm2-res")).r;if(Array.isArray(q)&&q.length===6&&okL(q.join("")))loc=q}catch(e){}}
 const r=mine||loc;
 if(r){lss("rm2-day",today);lss("rm2-res",JSON.stringify({r}));restore(r)}
-else{$("roll").textContent="Roll today’s letters";$("roll").disabled=false}
+else{$("roll").textContent="גלגל אותה!\u200F";$("roll").disabled=false}
 renderLB()})();
+if(window.__RMTEST)window.__RM={an,earn,build,B,roll6,RND,V,A,R,tierBy,VO,CW,PW,CWM,W,HL,calcLine,mini};
 $("roll").onclick=()=>play(true);
 $("prac").onclick=()=>{if(!busy)play(false)};
 $("share").onclick=()=>{if(!last)return;const s="רנדומעל "+(last.daily?today:"practice")+"\n"+last.r.join(" ")+"  (Σ "+last.sum+")\n"+last.got.map(o=>o.g.ic).join("")+"\n"+last.fin+" נקודות · "+last.T;
