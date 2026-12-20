@@ -61,7 +61,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 .mr{display:flex;gap:3px;direction:rtl;margin-top:7px}
 .mt{width:26px;height:30px;border-radius:5px;background:#787c7e;color:#fff;display:flex;align-items:center;justify-content:center;font:600 18px "David Libre","Times New Roman",serif}
 .mt.g{background:#6aaa64}.mt.vv{font-family:inherit;opacity:.85}.mr.sm .mt{width:20px;height:23px;font-size:14px}
-.top{display:none;gap:10px;align-items:stretch}.tcard{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.tcard .mr{margin-top:6px}
+.top{display:none;flex-wrap:wrap;gap:0;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px 8px;cursor:pointer}.tcard{flex:1;min-width:0;padding:0 8px}.tcard+.tcard{border-left:1px solid var(--line)}.top .hint{flex-basis:100%;text-align:center}.tcard .mr{margin-top:6px}
 .top .k{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:700}
 .top .sc{font-size:30px;font-weight:800;color:var(--c,var(--ink));line-height:1.1}.top .rt{text-align:right}.top .ic2{font-size:15px;margin-top:4px}
 .lbr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-top:6px}
@@ -120,7 +120,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 <div class="cs">Void הוא נדיר: בערך גלגול אחד מכל ארבעה. יותר Void, יותר כוחות.</div></div>
 </header>
 <section class="top" id="top"></section>
-<section class="sb" style="margin-top:12px" id="sb"><div class="sbh"><b>🏆 Scoreboard</b><div class="tabs"><button class="tab on" data-t="today">Today</button><button class="tab" data-t="all">All-time</button></div></div><div id="lb"></div><div class="sbme"><input id="nm" maxlength="16" placeholder="Nickname (optional)"><button class="b sec" id="nmb">Save</button></div></section>
+<section class="sb" style="margin-top:12px" id="sb"><div class="sbh"><b>🏆 Scoreboard</b><div class="tabs"><button class="tab on" data-t="today">Today</button><button class="tab" data-t="all">All-time</button></div></div><div id="lb"></div></section>
 <div class="tiles" id="tiles"></div>
 <div class="sumline" id="sumline"></div>
 <div class="vpl" id="vpl"></div>
@@ -130,6 +130,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 <div class="tier" id="tier"></div><div class="score" id="score">0</div><div class="ptl">נקודות</div>
 <div class="calc" id="calc"></div><div class="calc" id="rank" style="font-weight:700;color:var(--ink)"></div>
 <div class="row"><button class="b sec" id="share">Share</button><button class="b sec" id="prac" dir="rtl">גלגל אותה! (אימון)</button></div>
+<div class="sbme" style="margin-top:14px"><input id="nm" maxlength="16" placeholder="Nickname (optional)"><button class="b sec" id="nmb">Save</button></div>
 <div class="best" id="best"></div>
 </section>
 <div id="badges"></div>
@@ -522,16 +523,16 @@ const okL=o=>/^[אבגדהוזחטיכלמנסעפצקרשת∅]{6}$/.test(o||""
 function lrow(o,i){const d=document.createElement("div");d.className="lbr"+(o.id===UID?" me":"");const n=document.createElement("span");n.className="n";n.textContent="#"+(i+1);d.appendChild(n);
 const nm=document.createElement("span");nm.className="nm";nm.textContent=String(o.name||"Anon").slice(0,16);d.appendChild(nm);d.appendChild(mini(o.letters,[0,1,2,3,4,5],true));
 const p=document.createElement("span");p.className="p";p.style.setProperty("--c",tc(o.tier));p.textContent=Math.round(o.score);d.appendChild(p);return d}
-let SBO=false;const applySB=()=>{$("sb").style.display=SBO?"block":"none";document.querySelectorAll(".tcard .hint").forEach(h=>h.textContent=SBO?"Hide scoreboard ▴":"Tap for scoreboard ▾")};
+let SBO=false;const applySB=()=>{$("sb").style.display=SBO?"block":"none";document.querySelectorAll("#top .hint").forEach(h=>h.textContent=SBO?"Hide scoreboard ▴":"Tap for scoreboard ▾")};
 function renderLB(){const L=srt(),t=$("top");t.innerHTML="";t.style.display="flex";
-const hint=a=>{const h=document.createElement("div");h.className="hint";h.style.cssText="color:var(--mute);font-size:11px;margin-top:6px;opacity:.8";a.appendChild(h)};
-const card=(k,o,empty,extra)=>{const a=document.createElement("div");a.className="tcard";a.style.cursor="pointer";a.onclick=()=>{SBO=!SBO;applySB()};const kk=document.createElement("div");kk.className="k";kk.textContent=k;a.appendChild(kk);
-if(!o){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:13px;margin-top:4px";m.textContent=empty;a.appendChild(m);hint(a);return a}
+const card=(k,o,empty,extra)=>{const a=document.createElement("div");a.className="tcard";const kk=document.createElement("div");kk.className="k";kk.textContent=k;a.appendChild(kk);
+if(!o){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:13px;margin-top:4px";m.textContent=empty;a.appendChild(m);return a}
 const s=document.createElement("div");s.className="sc";s.style.setProperty("--c",tc(o.tier));s.textContent=Math.round(o.score);{const u=document.createElement("small");u.textContent="נקודות";s.appendChild(u)}a.appendChild(s);
 a.appendChild(mini(o.letters,[0,1,2,3,4,5],true));
-const q=document.createElement("div");q.style.cssText="color:var(--mute);font-size:12px;margin-top:4px";q.textContent=(o.name?"by "+String(o.name).slice(0,16):"")+(extra?(o.name?" · ":"")+extra:"");a.appendChild(q);hint(a);return a};
+const q=document.createElement("div");q.style.cssText="color:var(--mute);font-size:12px;margin-top:4px";q.textContent=(o.name?"by "+String(o.name).slice(0,16):"")+(extra?(o.name?" · ":"")+extra:"");a.appendChild(q);return a};
 t.appendChild(card("🏆 Today’s top roll",L[0],"No rolls yet today. Be the first!",L.length+" roll"+(L.length>1?"s":"")+" today"));
 t.appendChild(card("🐌 Today’s lowest roll",L.length>1?L[L.length-1]:null,L.length?"Waiting for more rolls":"No rolls yet today"));
+{const h=document.createElement("div");h.className="hint";h.style.cssText="color:var(--mute);font-size:11px;margin-top:8px;opacity:.8";t.appendChild(h)}t.onclick=()=>{SBO=!SBO;applySB()};
 const lb=$("lb");lb.innerHTML="";const rows=tab==="today"?L:allT.filter(o=>okL(o.bl)&&Number.isFinite(o.best)).map(o=>({id:o.id,name:o.name,letters:o.bl,score:o.best,tier:o.bt})).sort((a,b)=>b.score-a.score);
 rows.slice(0,10).forEach((o,i)=>lb.appendChild(lrow(o,i)));
 if(!rows.length){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:13px;padding:6px 2px";m.textContent=tab==="today"?"No rolls yet today.":"No scores yet.";lb.appendChild(m)}
