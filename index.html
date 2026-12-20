@@ -142,7 +142,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 (()=>{
 const A="אבגדהוזחטיכלמנסעפצקרשת",V=[1,2,3,4,5,6,7,8,9,10,20,30,40,50,60,70,80,90,100,200,300,400],VO="∅",VP=0.04,VM=2;
 const F={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
-const R=[["נפוץ","#8a8a95",50,0,"Common"],["מיוחד","#2fa968",150,500,"Uncommon"],["נדיר","#3b82f6",400,1500,"Rare"],["אדיר","#a855f7",1000,3500,"Epic"],["אגדי","#f5a312",2500,9000,"Legendary"],["מיתי","#ff3d8b",7500,25000,"Mythic"],["מפתח","#22e6ff",20000,300000,"Dev"]];
+const R=[["נפוץ","#8a8a95",50,0,"Common"],["מיוחד","#2fa968",150,500,"Uncommon"],["נדיר","#3b82f6",400,1500,"Rare"],["אדיר","#a855f7",1000,3500,"Epic"],["אגדי","#f5a312",2500,9000,"Legendary"],["מיתולוגי","#ff3d8b",7500,25000,"Mythic"],["אלוהי","#ef2b2b",0,60000,"Godlike"],["מפתח","#22e6ff",20000,300000,"Dev"]];
 const $=i=>document.getElementById(i);
 const norm=w=>w.replace(/[ךםןףץ]/g,c=>F[c]);
 const lt=w=>norm(w).replace(/[^א-ת]/g,"");
@@ -331,7 +331,7 @@ b("lip","👄","שפתיות","Labials",4,1,"All letters from בומפ",x=>only(
 b("ton","👅","לשוניות","Dentals",4,1,"All letters from דטלנת",x=>only(x,"דטלנת"));
 b("sib","🐍","שרקניות","Sibilants",4,1,"All letters from זסשצר",x=>only(x,"זסשצר"));
 b("look3","🕶️","שלישיית דומות","Lookalike Trio",3,1,"Contains ה, ח and ת",x=>has(x,"החת"));
-b("amri","🪄","אימרי","The Creator",6,1,"Your letters contain אימרי, the creator of this game!",x=>has(x,"אימרי")&&(x.r.join("").includes("אימרי")?"Spelled out in perfect order: אימרי!":"Hidden in your letters: אימרי"));
+b("amri","🪄","אימרי","The Creator",7,1,"Your letters contain אימרי, the creator of this game!",x=>has(x,"אימרי")&&(x.r.join("").includes("אימרי")?"Spelled out in perfect order: אימרי!":"Hidden in your letters: אימרי"));
 [[21,"♠️","בלאק ג׳ק","Blackjack",3],[42,"🌌","התשובה","Meaning of Life",4],[50,"🥈","חצי מאה","Semi-Century",3],[69,"😏","נייס","Nice",3],[75,"🕰️","שלושה רבעים","Three-Quarter Century",3],[86,"🍽️","שמונים ושש","Eighty-Six",3],[100,"💯","מאה","Century",3],[404,"🚫","שגיאה 404","Error 404",4],[128,"🌈","חזקה שביעית","7th Power",4],[67,"🤷","שישים ושבע","Six Seven (67)",3]].forEach(a=>b("n"+a[0],a[1],a[2],a[3],a[4],1,"The sum is exactly "+a[0],sm(n=>n===a[0])));
 b("ouro","🐍","אורובורוס","Ouroboros",5,1,"Consecutive letters that loop from ת back to א",x=>x.f&&(x.ix.every((v,i)=>i===0||(v-x.ix[i-1]+22)%22===1)||x.ix.every((v,i)=>i===0||(x.ix[i-1]-v+22)%22===1)));
 b("pow7","7️⃣","חזקת שבע","Power of Seven",4,1,"The sum is 49 or 343",sm(n=>n===49||n===343));
@@ -400,11 +400,11 @@ b("vend","🚪","חללי קצה","Void Bookends",3,1,"Void on both ends",x=>x.o
 b("vsw","🫥","כריך חלל","Void Sandwich",3,1,"A letter, a void, the same letter",x=>x.vs);
 // ===== v3: DEV TIER, SPECIALS, PACKS =====
 const nmb=(id,ic,he,en,rar,w,dn)=>{b(id,ic,he,en,rar,1,"Your letters contain "+he+" (any order). Spelled in order is a sight to see.",x=>has(x,lt(w))&&(wpos(x,w)?"Spelled in perfect order: "+he+"!":"Hidden in your letters: "+he));if(dn)B[B.length-1].dn=dn};
-nmb("nic","🎀","ניקול","Nicole",6,"ניקול");
-b("hov","🧹","הובר","Hoover",6,1,"הובר spelled in order: ה ו ב ר",x=>!!wpos(x,"הובר")&&"Spelled in order: הובר");
-nmb("gry","🌟","גרייצי","Graycie",6,"גרייצי");
-b("yhl","💎","יהלי","Yahli",6,1,"יהלי spelled in order: י ה ל י",x=>!!wpos(x,"יהלי")&&"Spelled in order: יהלי");
-nmb("ald","🛡️","אלדור","Eldor",6,"אלדור");
+nmb("nic","🎀","ניקול","Nicole",7,"ניקול");
+b("hov","🧹","הובר","Hoover",7,1,"הובר spelled in order: ה ו ב ר",x=>!!wpos(x,"הובר")&&"Spelled in order: הובר");
+nmb("gry","🌟","גרייצי","Graycie",7,"גרייצי");
+b("yhl","💎","יהלי","Yahli",7,1,"יהלי spelled in order: י ה ל י",x=>!!wpos(x,"יהלי")&&"Spelled in order: יהלי");
+nmb("ald","🛡️","אלדור","Eldor",7,"אלדור");
 nmb("shv","🎉","שבותה","Shvuta",5,"שבותה","נכנסה השבותה, זה הזמן להנות!");
 nmb("bibi","🇮🇱","ביבי","Bibi",3,"ביבי");
 nmb("mik","🌀","מיקמק","Mikmak",5,"מיקמק");
@@ -446,7 +446,7 @@ const tl=(r,vv)=>{const t=$("tiles");t.innerHTML="";for(let i=0;i<6;i++){const d
 const vl=c=>c===VO?"VOID ×"+VM:V[A.indexOf(c)];
 function land(e,c){e.classList.remove("rolling");e.firstChild.textContent=c;e.lastChild.textContent=vl(c);e.classList.add("land");if(c===VO)e.classList.add("void")}
 function renderBook(){
-$("leg").innerHTML=R.map(r=>'<span class="chip" style="--c:'+r[1]+'">'+r[0]+" "+r[4]+" · "+r[2]+" נקודות</span>").join("");
+$("leg").innerHTML=R.map(r=>'<span class="chip" style="--c:'+r[1]+'">'+r[0]+" "+r[4]+" · "+(r[4]=="Godlike"?"roll ≥ 60,000":r[2]+" נקודות")+"</span>").join("");
 let h="",n=0;[...B].filter(g=>g.id!=="plain").sort((a,c)=>c.rar-a.rar).forEach(g=>{const f=found.includes(g.id);if(f)n++;
 h+='<div class="bk'+(f?"":" no")+'" style="--c:'+R[g.rar][1]+'">'+(f||!g.sec?"<b>"+g.ic+" "+g.he+"</b><br>"+g.en+"<br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · "+pts(g)+" נקודות"+(g.per?(g.per==="word"?" לכל מילה":" לכל יסוד"):"")+"</i><br>"+g.d:"<b>❓ ???</b><br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · secret</i>")+"</div>"});
 $("book").innerHTML=h;$("booksum").textContent="Badge book ("+n+"/"+(B.length-1)+")"}
@@ -483,7 +483,7 @@ pw.forEach(o=>{if(o.p.k==="jp")got.push({g:JPG,d:JPG.d,pt:JP,syn:1})});
 got.sort((a,c)=>a.g.rar-c.g.rar);
 pw.forEach(o=>{const k=o.p.k;o.msg=k==="wild"?"∅ became <b>"+o.to+"</b>":k==="mut"?o.from+" mutated into <b>"+o.to+"</b>":k==="cor"?"<b>"+o.bhe+"</b> corrupted: points ×3":k==="ovl"?"multiplier ×"+OVL+" instead of ×"+VM:(o.fz?"nothing to improve · ":"")+"<b>+"+JP+"</b> נקודות"});
 const base=got.reduce((a,o)=>a+o.pt,0),bm=1+0.1*Math.max(0,got.filter(o=>!o.g.p).length-1),vm=pw.reduce((a,o)=>a*(o.p.k==="ovl"?OVL:VM),1),fin=Math.round(base*bm*vm);
-const ti=Math.max(tierBy(fin),got.some(o=>o.g.rar===6)?6:-1);
+const ti=Math.max(tierBy(fin),got.some(o=>o.g.rar===7)?7:-1);
 return{x,got,pw,vc,eff,base,bm,vm,fin,ti}}
 const fmx=n=>String(+n.toFixed(2));
 function applyPower(o,anim){
