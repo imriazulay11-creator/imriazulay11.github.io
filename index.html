@@ -84,6 +84,9 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 .pts{text-align:center;line-height:1.1;white-space:nowrap}.pts small{display:block;font-size:10px;color:var(--mute);font-weight:600;margin-top:2px}.ptl{color:var(--mute);font-size:13px;font-weight:700;margin-top:-4px;margin-bottom:6px}.sc small{font-size:13px;color:var(--mute);margin-left:6px;font-weight:700}
 .sep{height:14px}.credit{text-align:center;color:var(--mute);font-size:12px;padding:6px 0 2px;letter-spacing:.02em}.credit b{color:var(--ink)}
 
+.info{font:inherit;font-size:12px;font-weight:700;color:var(--acc);background:none;border:0;cursor:pointer;margin-top:4px;padding:2px 6px}
+.infop{text-align:left;font-size:13px;line-height:1.45;background:var(--card);border:1px solid #9b5cf6;border-radius:14px;padding:10px 14px;margin-top:8px;color:var(--ink)}
+.infop ul{margin:6px 0;padding-left:18px}.infop[hidden]{display:none}
 .tile.vc{border-style:solid;border-color:#9b5cf6;background:color-mix(in srgb,#9b5cf6 16%,var(--card));box-shadow:0 0 18px -4px #9b5cf6}
 .tile.vc .v{color:#9b5cf6;font-weight:700}
 .tile.void .v{font-size:12px}
@@ -105,7 +108,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 </head>
 <body>
 <main>
-<header><h1>רנדומעל</h1><div class="sub" id="sub"></div></header>
+<header><h1>רנדומעל</h1><div class="sub" id="sub"></div><button class="info" id="info" aria-expanded="false">ⓘ What do voids do?</button><div class="infop" id="infop" hidden><b>∅ Void tiles have powers</b><br>Each void multiplies your score ×2 and triggers one random power:<ul><li>🃏 <b>Wild</b>: becomes the letter that scores best</li><li>🧬 <b>Mutation</b>: a letter shifts to its best alphabet neighbor</li><li>💀 <b>Corruption</b>: your rarest badge is corrupted, points ×3</li><li>⚡ <b>Overload</b>: this void multiplies ×4 instead of ×2</li><li>🎰 <b>Jackpot</b>: +3000 נקודות</li></ul>Voids are rare (about 1 in 4 rolls has one). More voids, more powers.</div></header>
 <section class="top" id="top"></section>
 <div class="tiles" id="tiles"></div>
 <div class="sumline" id="sumline"></div>
@@ -114,7 +117,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 <section class="final" id="final">
 <div class="tier" id="tier"></div><div class="score" id="score">0</div><div class="ptl">נקודות</div>
 <div class="calc" id="calc"></div><div class="calc" id="rank" style="font-weight:700;color:var(--ink)"></div>
-<div class="row"><button class="b sec" id="share">Share</button><button class="b sec" id="prac">Practice roll</button></div>
+<div class="row"><button class="b sec" id="share">Share</button><button class="b sec" id="prac" dir="rtl">גלגל אותה! (אימון)</button></div>
 <div class="best" id="best"></div>
 </section>
 <div id="badges"></div>
@@ -535,6 +538,7 @@ if(r){lss("rm2-day",today);lss("rm2-res",JSON.stringify({r}));restore(r)}
 else{$("roll").textContent="גלגל אותה!\u200F";$("roll").disabled=false}
 renderLB()})();
 if(window.__RMTEST)window.__RM={an,earn,build,B,roll6,RND,V,A,R,tierBy,VO,CW,PW,CWM,W,HL,calcLine,mini};
+$("info").onclick=()=>{const p=$("infop"),o=p.hidden;p.hidden=!o;$("info").setAttribute("aria-expanded",o)};
 $("roll").onclick=()=>play(true);
 $("prac").onclick=()=>{if(!busy)play(false)};
 $("share").onclick=()=>{if(!last)return;const s="רנדומעל "+(last.daily?today:"practice")+"\n"+last.r.join(" ")+"  (Σ "+last.sum+")\n"+last.got.map(o=>o.g.ic).join("")+"\n"+last.fin+" נקודות · "+last.T;
