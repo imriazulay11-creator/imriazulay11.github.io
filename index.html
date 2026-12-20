@@ -188,7 +188,7 @@ if(/^st[3-6]$/.test(id)){const u=[...new Set(x.ix.filter(i=>i>=0))].sort((a,b)=>
 if(/^h[3-6]$/.test(id))return pick(x,norm(x.hw[+id[1]][0]));
 if(id==="wsp")return[...new Set([].concat(...x.hx.slice(0,2).map(w=>pick(x,lt(w)))))];if(/^w[srf]$/.test(id))return[...new Set([].concat(...x.ha.slice(0,3).map(w=>pick(x,norm(w)))))];
 if(id==="self"){const m=x.tw.filter(w=>x.ha.includes(w));return pick(x,norm(m[0]))}
-const sets={mfd:"מפדומ",ao:"את",ab:"אב",chi:"חי",yhvh:"יהוה",mom:"אמש",look3:"החת",amri:"אימרי",nic:"ניקול",hov:"הובר",gry:"גרייצי",shv:"שבותה",bibi:"ביבי",mik:"מיקמק",mog:"מוגובי",sbn:"וה"};
+const sets={mfd:"מפדומ",ao:"את",ab:"אב",chi:"חי",yhvh:"יהוה",mom:"אמש",look3:"החת",amri:"אימרי",nic:"ניקול",hov:"הובר",gry:"גרייצי",yhl:"יהלי",ald:"אלדור",shv:"שבותה",bibi:"ביבי",mik:"מיקמק",mog:"מוגובי",sbn:"וה"};
 if(sets[id])return pick(x,sets[id]);
 if(id==="look")return pick(x,LK.find(p=>has(x,p)));
 if(id==="snd")return pick(x,SN.find(p=>has(x,p)));
@@ -391,6 +391,8 @@ const nmb=(id,ic,he,en,rar,w,dn)=>{b(id,ic,he,en,rar,1,"Your letters contain "+h
 nmb("nic","🎀","ניקול","Nicole",6,"ניקול");
 b("hov","🧹","הובר","Hoover",6,1,"הובר spelled in order: ה ו ב ר",x=>!!wpos(x,"הובר")&&"Spelled in order: הובר");
 nmb("gry","🌟","גרייצי","Graycie",6,"גרייצי");
+b("yhl","💎","יהלי","Yahli",6,1,"יהלי spelled in order: י ה ל י",x=>!!wpos(x,"יהלי")&&"Spelled in order: יהלי");
+nmb("ald","🛡️","אלדור","Eldor",6,"אלדור");
 nmb("shv","🎉","שבותה","Shvuta",5,"שבותה","נכנסה השבותה, זה הזמן להנות!");
 nmb("bibi","🇮🇱","ביבי","Bibi",3,"ביבי");
 nmb("mik","🌀","מיקמק","Mikmak",5,"מיקמק");
