@@ -106,6 +106,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 .bd.cor .pts{color:#9b5cf6}.bd.cor .tag{color:#9b5cf6}
 @keyframes glt{0%{transform:translateX(0)}25%{transform:translateX(-4px) skewX(3deg);filter:hue-rotate(60deg)}50%{transform:translateX(4px)}100%{transform:none}}
 .tx small.dn{color:var(--c);font-style:italic;font-size:12.5px;margin-top:4px}
+.bkup{margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center}.bkst{font-size:13px;font-weight:700;color:var(--ink)}.bkbtn{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 6px}.bkbtn button{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}.bkhelp{font-size:11px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -136,7 +137,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 </section>
 <div id="badges"></div>
 
-<details><summary id="booksum">Badge book</summary><div class="leg" id="leg"></div><div class="bkf" id="bkf"><button data-f="all" class="on">All</button><button data-f="got">Collected</button><button data-f="no">Not collected</button></div><div class="book" id="book"></div></details>
+<details><summary id="booksum">Badge book</summary><div class="leg" id="leg"></div><div class="bkf" id="bkf"><button data-f="all" class="on">All</button><button data-f="got">Collected</button><button data-f="no">Not collected</button></div><div class="book" id="book"></div><div class="bkup" id="bkup"><div class="bkst" id="bkst">☁️ Your badge book is backed up</div><div class="bkbtn"><button id="bkcp">Copy my backup code</button><button id="bkin">Restore from a code</button></div><div class="bkhelp">Keep your code safe: it brings your badges, best score and scoreboard spot to a new phone or browser.</div></div></details>
 <footer class="credit">Made by <b>Imri Azulay</b></footer>
 </main>
 <script>
@@ -511,7 +512,7 @@ d.innerHTML='<div class="ic">'+g.ic+'</div><div class="tx"><span class="tag">'+R
 d.querySelector(".tx").appendChild(mini(x.r,HL(g,x),false,anim?{start:Math.round(700*SP),step:Math.round((230+80*g.rar)*SP)}:null,R6.vc));if(g.rar===0)hadC=true;else if(hadC&&!sepD){sepD=true;const sp=document.createElement("div");sp.className="sep";ct.appendChild(sp)}ct.appendChild(d)}
 if(!g.syn&&!found.includes(g.id)&&g.id!=="plain")found.push(g.id)},at)});
 setTimeout(()=>{
-lss("rm2-found",JSON.stringify(found));renderBook();
+lss("rm2-found",JSON.stringify(found));renderBook();syncFound();
 const f=$("final");f.style.setProperty("--t",tc);$("tier").textContent=RT(ti)[4]+" roll · "+RT(ti)[0];
 $("calc").textContent="Badges "+base+" × "+bm.toFixed(1)+" bonus"+(x.nvo?" × "+fmx(vm)+" void":"")+" = "+fin+" נקודות";
 f.classList.add("show");document.querySelectorAll(".tile").forEach(e=>{e.style.setProperty("--t",tc);e.classList.add("glow")});
@@ -553,6 +554,10 @@ const sbf=(p,o)=>fetch(SBU+p,Object.assign({},o,{headers:Object.assign({apikey:S
 const SF="id,name,day,score,tier,letters,ic,n,best,bl,bt,bd";
 async function sbLoad(){try{const[a,b]=await Promise.all([sbf("/rest/v1/players?select="+SF+"&day=eq."+today+"&limit=500"),sbf("/rest/v1/players?select="+SF+"&best=not.is.null&order=best.desc&limit=10")]);
 if(a.ok){const d=await a.json();if(Array.isArray(d))cur=d}if(b.ok){const d=await b.json();if(Array.isArray(d))allT=d}renderLB()}catch(e){}}
+async function syncFound(){const st=$("bkst");if(!SB||!UID)return;try{const res=await sbf("/rest/v1/rpc/sync_found",{method:"POST",body:JSON.stringify({p_id:UID,p_token:lsg("rm2-tok"),p_found:found})});if(!res.ok)throw 0;const a=await res.json();if(Array.isArray(a)){let ch=false;a.forEach(id=>{if(B.some(g=>g.id===id)&&!found.includes(id)){found.push(id);ch=true}});if(ch){lss("rm2-found",JSON.stringify(found));renderBook()}}if(st)st.textContent="☁️ Your badge book is backed up"}catch(e){if(st)st.textContent="⚠️ Backup offline, will retry next roll"}}
+$("bkcp").onclick=async()=>{const c=UID+"."+lsg("rm2-tok"),b=$("bkcp");try{await navigator.clipboard.writeText(c);b.textContent="Copied ✓"}catch(e){window.prompt("Your backup code:",c);return}setTimeout(()=>b.textContent="Copy my backup code",1500)};
+$("bkin").onclick=async()=>{const c=(window.prompt("Paste your backup code:")||"").trim(),m=c.match(/^([A-Za-z0-9_-]{8,64})\.([A-Za-z0-9]{16,128})$/);if(!c)return;if(!m){alert("That code doesn't look right.");return}
+try{const res=await sbf("/rest/v1/rpc/sync_found",{method:"POST",body:JSON.stringify({p_id:m[1],p_token:m[2],p_found:found})});if(!res.ok)throw 0;lss("rm2-uid",m[1]);lss("rm2-tok",m[2]);UID=m[1];await syncFound();alert("Restored ✓");location.reload()}catch(e){alert("Couldn't restore with that code.")}};
 async function submit(){if(SB&&UID&&last&&last.daily){try{await sbf("/rest/v1/rpc/submit_roll",{method:"POST",body:JSON.stringify({p_id:UID,p_token:lsg("rm2-tok"),p_name:NAME,p_day:today,p_letters:last.r.join(""),p_score:Math.round(last.fin),p_tier:last.ti,p_ic:last.ic,p_n:last.n})});await sbLoad()}catch(e){}return}
 if(!DB||!UID||!last||!last.daily)return;try{const ref=DB.doc("rolls/"+UID),sn=await ref.get(),o=sn.exists?sn.data():{};const L6=last.r.join("");if(o.day===today&&o.letters===L6&&(o.best||0)>=last.fin&&o.name===NAME)return;
 const nb=(o.best||0)>=last.fin?{}:{best:last.fin,bl:L6,bt:last.ti,bd:today};await ref.set(Object.assign({},o,{day:today,score:last.fin,tier:last.ti,letters:L6,ic:last.ic,n:last.n,name:NAME},nb))}catch(e){}}
@@ -568,7 +573,7 @@ try{if(typeof claude!=="undefined"){const[d,u]=await withTO(Promise.all([claude.
 if(d){DB=d;if(UID){try{const sn=await withTO(DB.doc("rolls/"+UID).get(),4000);if(sn&&sn.exists){const o=sn.data();if(o.day===today&&okL(o.letters))mine=[...o.letters]}}catch(e){}}
 DB.collection("rolls").where("day","==",today).onSnapshot(sn=>{cur=sn.docs.map(x=>Object.assign({id:x.id},x.data()));renderLB()},()=>{});
 DB.collection("rolls").orderBy("best","desc").limit(10).onSnapshot(sn=>{allT=sn.docs.map(x=>Object.assign({id:x.id},x.data()));renderLB()},()=>{})}}}catch(e){}
-if(SB){let u=lsg("rm2-uid");if(!u){u=rnd(24);lss("rm2-uid",u)}if(!lsg("rm2-tok"))lss("rm2-tok",rnd(40));UID=u;sbLoad();setInterval(sbLoad,30000)}
+if(SB){let u=lsg("rm2-uid");if(!u){u=rnd(24);lss("rm2-uid",u)}if(!lsg("rm2-tok"))lss("rm2-tok",rnd(40));UID=u;sbLoad();setInterval(sbLoad,30000);syncFound()}else{const e=$("bkup");if(e)e.style.display="none"}
 let loc=null;if(lsg("rm2-day")===today){try{const q=JSON.parse(lsg("rm2-res")).r;if(Array.isArray(q)&&q.length===6&&okL(q.join("")))loc=q}catch(e){}}
 const r=mine||loc;
 if(r){lss("rm2-day",today);lss("rm2-res",JSON.stringify({r}));restore(r)}
