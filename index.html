@@ -119,10 +119,12 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 <div class="cs">Void הוא נדיר: בערך גלגול אחד מכל ארבעה. יותר Void, יותר כוחות.</div></div>
 </header>
 <section class="top" id="top"></section>
+<section class="sb" style="margin-top:12px" id="sb"><div class="sbh"><b>🏆 Scoreboard</b><div class="tabs"><button class="tab on" data-t="today">Today</button><button class="tab" data-t="all">All-time</button></div></div><div id="lb"></div><div class="sbme"><input id="nm" maxlength="16" placeholder="Nickname (optional)"><button class="b sec" id="nmb">Save</button></div></section>
 <div class="tiles" id="tiles"></div>
 <div class="sumline" id="sumline"></div>
 <div class="vpl" id="vpl"></div>
 <div class="row"><button class="b pri" id="roll" disabled>Loading…</button></div>
+<div class="best" id="mine" style="text-align:center;margin:6px 0 0"></div>
 <section class="final" id="final">
 <div class="tier" id="tier"></div><div class="score" id="score">0</div><div class="ptl">נקודות</div>
 <div class="calc" id="calc"></div><div class="calc" id="rank" style="font-weight:700;color:var(--ink)"></div>
@@ -131,7 +133,6 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 </section>
 <div id="badges"></div>
 
-<section class="sb" id="sb"><div class="sbh"><b>🏆 Scoreboard</b><div class="tabs"><button class="tab on" data-t="today">Today</button><button class="tab" data-t="all">All-time</button></div></div><div id="lb"></div><div class="sbme"><input id="nm" maxlength="16" placeholder="Nickname (optional)"><button class="b sec" id="nmb">Save</button></div></section>
 <details><summary id="booksum">Badge book</summary><div class="leg" id="leg"></div><div class="book" id="book"></div></details>
 <footer class="credit">Made by <b>Imri Azulay</b></footer>
 </main>
@@ -429,6 +430,7 @@ const LR=["גלגול מעפן","#8b5e3c",0,0,"Lame"],LOWT=500,RT=t=>t<0?LR:R[t]
 const tierBy=n=>{if(n<LOWT)return -1;let t=0;TH.forEach((v,i)=>{if(n>=v)t=i});return t};
 function seed(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}
 let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const myline=()=>{const e=document.getElementById("mine");if(!e)return;const b=+lsg("rm2-best")||0,l=lsg("rm2-low");e.textContent=b||l!==null?"Your best: "+b+" · Your lowest: "+(l===null?"–":l):""};
 const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const dayKey=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jerusalem"});
 const today=dayKey();let busy=false,last=null,found=[],rolledToday=false;
@@ -505,7 +507,7 @@ $("calc").textContent="Badges "+base+" × "+bm.toFixed(1)+" bonus"+(x.nvo?" × "
 f.classList.add("show");document.querySelectorAll(".tile").forEach(e=>{e.style.setProperty("--t",tc);e.classList.add("glow")});
 const t0=performance.now(),dur=anim?1400:1;(function st(n){const p=Math.min(1,(n-t0)/dur);$("score").textContent=Math.round(fin*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)})(t0);
 let best=+lsg("rm2-best")||0;if(fin>best){best=fin;lss("rm2-best",best)}
-let low=lsg("rm2-low");low=low===null?fin:Math.min(+low,fin);lss("rm2-low",low);$("best").textContent="Best score: "+best+" · Lowest: "+low;
+let low=lsg("rm2-low");low=low===null?fin:Math.min(+low,fin);lss("rm2-low",low);$("best").textContent="Best score: "+best+" · Lowest: "+low;myline();
 if(daily){lss("rm2-day",today);lss("rm2-res",JSON.stringify({r}))}
 last={r,got,fin,T:RT(ti)[0],daily,sum:x.sum,ti,ic:got.map(o=>o.g.ic).slice(0,10).join(''),n:got.length};updRank();if(daily)submit();
 $("roll").textContent="Rolled today ✓";$("roll").disabled=true;busy=false;if(daily){$("sub").textContent="You rolled today ✓";rolledToday=true;tickTimer()}
@@ -548,7 +550,7 @@ if(SB&&UID){try{await sbf("/rest/v1/rpc/set_name",{method:"POST",body:JSON.strin
 if(DB&&UID){try{const ref=DB.doc("rolls/"+UID),sn=await ref.get();if(sn.exists)await ref.update({name:NAME})}catch(e){}}};
 const restore=r=>{tl(r,vl);document.querySelectorAll(".tile").forEach((e,i)=>{e.classList.remove("wait");e.classList.add("land");if(r[i]===VO)e.classList.add("void")});busy=true;reveal(r,true,false)};
 const withTO=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
-tl();$("sub").textContent="Your roll for "+today+" · ∅ Void tiles carry powers (×2 each)";renderBook();
+myline();tl();$("sub").textContent="Your roll for "+today+" · ∅ Void tiles carry powers (×2 each)";renderBook();
 (async()=>{let mine=null;
 try{if(typeof claude!=="undefined"){const[d,u]=await withTO(Promise.all([claude.use("db"),claude.use("user")]),4000)||[null,null];UID=u?await u.id():null;
 if(d){DB=d;if(UID){try{const sn=await withTO(DB.doc("rolls/"+UID).get(),4000);if(sn&&sn.exists){const o=sn.data();if(o.day===today&&okL(o.letters))mine=[...o.letters]}}catch(e){}}
