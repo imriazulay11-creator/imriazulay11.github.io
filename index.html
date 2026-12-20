@@ -55,6 +55,7 @@ h1{margin:0;font-size:40px;letter-spacing:-1px;font-family:"David Libre","Frank 
 details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:center;padding:6px}
 .leg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
 .chip{font-size:11px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:20px;padding:2px 9px}
+.bkf{display:flex;gap:6px;justify-content:center;margin:6px 0 8px}.bkf button{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:5px 12px;cursor:pointer}.bkf button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .book{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .bk{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:7px 9px;font-size:12px}
 .bk.no{opacity:.5;border-left-color:var(--line)}.bk b{color:var(--ink);font-size:14px}.bk i{color:var(--c);font-style:normal;font-weight:700}
@@ -135,7 +136,7 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 </section>
 <div id="badges"></div>
 
-<details><summary id="booksum">Badge book</summary><div class="leg" id="leg"></div><div class="book" id="book"></div></details>
+<details><summary id="booksum">Badge book</summary><div class="leg" id="leg"></div><div class="bkf" id="bkf"><button data-f="all" class="on">All</button><button data-f="got">Collected</button><button data-f="no">Not collected</button></div><div class="book" id="book"></div></details>
 <footer class="credit">Made by <b>Imri Azulay</b></footer>
 </main>
 <script>
@@ -446,11 +447,14 @@ const roll6=rnd=>Array.from({length:6},()=>rnd()<VP?VO:A[Math.floor(rnd()*22)]);
 const tl=(r,vv)=>{const t=$("tiles");t.innerHTML="";for(let i=0;i<6;i++){const d=document.createElement("div");d.className="tile"+(r?"":" wait");d.innerHTML='<span class="l">'+(r?r[i]:"")+'</span><span class="v">'+(r?vv(r[i]):"")+"</span>";t.appendChild(d)}};
 const vl=c=>c===VO?"VOID ×"+VM:V[A.indexOf(c)];
 function land(e,c){e.classList.remove("rolling");e.firstChild.textContent=c;e.lastChild.textContent=vl(c);e.classList.add("land");if(c===VO)e.classList.add("void")}
+let BF="all";
 function renderBook(){
 $("leg").innerHTML=R.map(r=>'<span class="chip" style="--c:'+r[1]+'">'+r[0]+" "+r[4]+" · "+r[2]+" נקודות"+(r[4]=="Godlike"?" · roll ≥ 60,000":"")+"</span>").join("");
-let h="",n=0;[...B].filter(g=>g.id!=="plain").sort((a,c)=>c.rar-a.rar).forEach(g=>{const f=found.includes(g.id);if(f)n++;
+let h="",n=0;[...B].filter(g=>g.id!=="plain").sort((a,c)=>c.rar-a.rar).forEach(g=>{const f=found.includes(g.id);if(f)n++;if((BF==="got"&&!f)||(BF==="no"&&f))return;
 h+='<div class="bk'+(f?"":" no")+'" style="--c:'+R[g.rar][1]+'">'+(f||!g.sec?"<b>"+g.ic+" "+g.he+"</b><br>"+g.en+"<br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · "+pts(g)+" נקודות"+(g.per?(g.per==="word"?" לכל מילה":" לכל יסוד"):"")+"</i><br>"+g.d:"<b>❓ ???</b><br><i>"+R[g.rar][0]+" "+R[g.rar][4]+" · secret</i>")+"</div>"});
-$("book").innerHTML=h;$("booksum").textContent="Badge book ("+n+"/"+(B.length-1)+")"}
+if(!h)h='<div style="grid-column:1/-1;text-align:center;color:var(--mute);font-size:13px;padding:10px">'+(BF==="got"?"Nothing collected yet.":"You collected everything! 🎉")+"</div>";
+$("book").innerHTML=h;document.querySelectorAll("#bkf button").forEach(e=>e.classList.toggle("on",e.dataset.f===BF));$("booksum").textContent="Badge book ("+n+"/"+(B.length-1)+")"}
+document.querySelectorAll("#bkf button").forEach(e=>e.onclick=()=>{BF=e.dataset.f;renderBook()});
 function play(daily){
 if(busy)return;busy=true;$("roll").disabled=true;$("badges").innerHTML="";$("final").classList.remove("show");$("sumline").textContent="";$("vpl").innerHTML="";
 const r=roll6(RND);tl();
