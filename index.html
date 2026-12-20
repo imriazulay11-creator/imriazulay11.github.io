@@ -513,7 +513,7 @@ if(anim)f.scrollIntoView({behavior:"smooth",block:"nearest"})},anim?tt+Math.roun
 let DB=null,UID=null,cur=[];
 const srt=()=>cur.filter(o=>/^[אבגדהוזחטיכלמנסעפצקרשת∅]{6}$/.test(o.letters||"")&&Number.isFinite(o.score)).sort((a,b)=>b.score-a.score);
 const tc=n=>{n=+n;return n<0?LR[1]:R[Math.max(0,Math.min(R.length-1,n||0))][1]};
-function updRank(){const e=$("rank");if(!last||!DB){e.textContent="";return}const o=srt().filter(q=>q.id!==UID);e.textContent=(last.daily?"Rank ":"Would rank ")+"#"+(o.filter(q=>q.score>last.fin).length+1)+" of "+(o.length+1)+" today"}
+function updRank(){const e=$("rank");if(!last||!(DB||SB)){e.textContent="";return}const o=srt().filter(q=>q.id!==UID);e.textContent=(last.daily?"Rank ":"Would rank ")+"#"+(o.filter(q=>q.score>last.fin).length+1)+" of "+(o.length+1)+" today"}
 let tab="today",allT=[],NAME=(lsg("rm2-name")||"").slice(0,16);
 const okL=o=>/^[אבגדהוזחטיכלמנסעפצקרשת∅]{6}$/.test(o||"");
 function lrow(o,i){const d=document.createElement("div");d.className="lbr"+(o.id===UID?" me":"");const n=document.createElement("span");n.className="n";n.textContent="#"+(i+1);d.appendChild(n);
@@ -533,10 +533,18 @@ if(!rows.length){const m=document.createElement("div");m.style.cssText="color:va
 const mi=rows.findIndex(o=>o.id===UID);if(mi>=10){const m=document.createElement("div");m.style.cssText="color:var(--mute);font-size:12px;margin-top:6px;text-align:center";m.textContent="You: #"+(mi+1)+" of "+rows.length;lb.appendChild(m)}
 document.querySelectorAll(".tab").forEach(e=>e.classList.toggle("on",e.dataset.t===tab));updRank()}
 document.querySelectorAll(".tab").forEach(e=>e.onclick=()=>{tab=e.dataset.t;renderLB()});
-async function submit(){if(!DB||!UID||!last||!last.daily)return;try{const ref=DB.doc("rolls/"+UID),sn=await ref.get(),o=sn.exists?sn.data():{};const L6=last.r.join("");if(o.day===today&&o.letters===L6&&(o.best||0)>=last.fin&&o.name===NAME)return;
+const SBU="https://houbikyjdxtwhwjlqczy.supabase.co",SBK="sb_publishable_Ex6TfcxOh95AXDAg3gEJPw_YMaU8JF7",SB=typeof claude==="undefined";
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(v=>"abcdefghijklmnopqrstuvwxyz0123456789"[v%36]).join("")};
+const sbf=(p,o)=>fetch(SBU+p,Object.assign({},o,{headers:Object.assign({apikey:SBK,Authorization:"Bearer "+SBK,"Content-Type":"application/json"},(o||{}).headers)}));
+const SF="id,name,day,score,tier,letters,ic,n,best,bl,bt,bd";
+async function sbLoad(){try{const[a,b]=await Promise.all([sbf("/rest/v1/players?select="+SF+"&day=eq."+today+"&limit=500"),sbf("/rest/v1/players?select="+SF+"&best=not.is.null&order=best.desc&limit=10")]);
+if(a.ok){const d=await a.json();if(Array.isArray(d))cur=d}if(b.ok){const d=await b.json();if(Array.isArray(d))allT=d}renderLB()}catch(e){}}
+async function submit(){if(SB&&UID&&last&&last.daily){try{await sbf("/rest/v1/rpc/submit_roll",{method:"POST",body:JSON.stringify({p_id:UID,p_token:lsg("rm2-tok"),p_name:NAME,p_day:today,p_letters:last.r.join(""),p_score:Math.round(last.fin),p_tier:last.ti,p_ic:last.ic,p_n:last.n})});await sbLoad()}catch(e){}return}
+if(!DB||!UID||!last||!last.daily)return;try{const ref=DB.doc("rolls/"+UID),sn=await ref.get(),o=sn.exists?sn.data():{};const L6=last.r.join("");if(o.day===today&&o.letters===L6&&(o.best||0)>=last.fin&&o.name===NAME)return;
 const nb=(o.best||0)>=last.fin?{}:{best:last.fin,bl:L6,bt:last.ti,bd:today};await ref.set(Object.assign({},o,{day:today,score:last.fin,tier:last.ti,letters:L6,ic:last.ic,n:last.n,name:NAME},nb))}catch(e){}}
 $("nm").value=NAME;
 $("nmb").onclick=async()=>{NAME=$("nm").value.trim().slice(0,16);lss("rm2-name",NAME);$("nmb").textContent="Saved ✓";setTimeout(()=>$("nmb").textContent="Save",1400);
+if(SB&&UID){try{await sbf("/rest/v1/rpc/set_name",{method:"POST",body:JSON.stringify({p_id:UID,p_token:lsg("rm2-tok"),p_name:NAME})});sbLoad()}catch(e){}return}
 if(DB&&UID){try{const ref=DB.doc("rolls/"+UID),sn=await ref.get();if(sn.exists)await ref.update({name:NAME})}catch(e){}}};
 const restore=r=>{tl(r,vl);document.querySelectorAll(".tile").forEach((e,i)=>{e.classList.remove("wait");e.classList.add("land");if(r[i]===VO)e.classList.add("void")});busy=true;reveal(r,true,false)};
 const withTO=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
@@ -546,6 +554,7 @@ try{if(typeof claude!=="undefined"){const[d,u]=await withTO(Promise.all([claude.
 if(d){DB=d;if(UID){try{const sn=await withTO(DB.doc("rolls/"+UID).get(),4000);if(sn&&sn.exists){const o=sn.data();if(o.day===today&&okL(o.letters))mine=[...o.letters]}}catch(e){}}
 DB.collection("rolls").where("day","==",today).onSnapshot(sn=>{cur=sn.docs.map(x=>Object.assign({id:x.id},x.data()));renderLB()},()=>{});
 DB.collection("rolls").orderBy("best","desc").limit(10).onSnapshot(sn=>{allT=sn.docs.map(x=>Object.assign({id:x.id},x.data()));renderLB()},()=>{})}}}catch(e){}
+if(SB){let u=lsg("rm2-uid");if(!u){u=rnd(24);lss("rm2-uid",u)}if(!lsg("rm2-tok"))lss("rm2-tok",rnd(40));UID=u;sbLoad();setInterval(sbLoad,30000)}
 let loc=null;if(lsg("rm2-day")===today){try{const q=JSON.parse(lsg("rm2-res")).r;if(Array.isArray(q)&&q.length===6&&okL(q.join("")))loc=q}catch(e){}}
 const r=mine||loc;
 if(r){lss("rm2-day",today);lss("rm2-res",JSON.stringify({r}));restore(r)}
