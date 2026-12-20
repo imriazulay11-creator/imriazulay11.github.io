@@ -85,8 +85,8 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 .sep{height:14px}.credit{text-align:center;color:var(--mute);font-size:12px;padding:6px 0 2px;letter-spacing:.02em}.credit b{color:var(--ink)}
 
 .info{font:inherit;font-size:12px;font-weight:700;color:var(--acc);background:none;border:0;cursor:pointer;margin-top:4px;padding:2px 6px}
-.infop{text-align:left;font-size:13px;line-height:1.45;background:var(--card);border:1px solid #9b5cf6;border-radius:14px;padding:10px 14px;margin-top:8px;color:var(--ink)}
-.infop ul{margin:6px 0;padding-left:18px}.infop[hidden]{display:none}
+.infop{text-align:right;font-size:13px;line-height:1.45;background:var(--card);border:1px solid #9b5cf6;border-radius:14px;padding:10px 14px;margin-top:8px;color:var(--ink)}
+.infop ul{margin:6px 0;padding-left:0;padding-right:18px}.infop .cs{margin:8px 0;color:var(--mute);font-size:12.5px}.infop .bd{animation-delay:.2s}.infop[hidden]{display:none}
 .tile.vc{border-style:solid;border-color:#9b5cf6;background:color-mix(in srgb,#9b5cf6 16%,var(--card));box-shadow:0 0 18px -4px #9b5cf6}
 .tile.vc .v{color:#9b5cf6;font-weight:700}
 .tile.void .v{font-size:12px}
@@ -108,7 +108,16 @@ details{color:var(--mute);font-size:13px}summary{cursor:pointer;text-align:cente
 </head>
 <body>
 <main>
-<header><h1>רנדומעל</h1><div class="sub" id="sub"></div><button class="info" id="info" aria-expanded="false">ⓘ What do voids do?</button><div class="infop" id="infop" hidden><b>∅ Void tiles have powers</b><br>Each void multiplies your score ×2 and triggers one random power:<ul><li>🃏 <b>Wild</b>: becomes the letter that scores best</li><li>🧬 <b>Mutation</b>: a letter shifts to its best alphabet neighbor</li><li>💀 <b>Corruption</b>: your rarest badge is corrupted, points ×3</li><li>⚡ <b>Overload</b>: this void multiplies ×4 instead of ×2</li><li>🎰 <b>Jackpot</b>: +3000 נקודות</li></ul>Voids are rare (about 1 in 4 rolls has one). More voids, more powers.</div></header>
+<header><h1>רנדומעל</h1><div class="sub" id="sub"></div><button class="info" id="info" aria-expanded="false">ⓘ מה עושה Void?</button>
+<div class="infop" id="infop" dir="rtl" hidden><b>∅ ל-Void יש כוחות</b><br>כל Void מכפיל את הציון פי 2 ומפעיל כוח אקראי אחד:
+<ul><li>🃏 <b>קלף פרוע</b> (Wild): הופך לאות שנותנת את הציון הגבוה ביותר</li><li>🧬 <b>מוטציה</b> (Mutation): אות זזה לשכנה הטובה ביותר שלה באלף-בית</li>
+<li>💀 <b>השחתה</b> (Corruption): התג הנדיר ביותר שלך "מושחת" והנקודות שלו פי 3</li><li>⚡ <b>עומס יתר</b> (Overload): ה-Void הזה מכפיל פי 4 במקום פי 2</li>
+<li>🎰 <b>קופת החלל</b> (Jackpot): בונוס של 3000 נקודות</li></ul>
+<div class="cs">ככה נראה תג מושחת:</div>
+<div style="direction:ltr"><div class="bd r4 cor" style="--c:#f5a312"><div class="ic">⚛️</div><div class="tx"><span class="tag">אגדי · LEGENDARY · ∅ Corrupted ×3</span><br><b>תגובה אטומית</b> <small style="display:inline">Atomic Reaction</small><small>NH₃ · ammonia</small><div class="mr"><span class="mt g">א</span><span class="mt g">א</span><span class="mt g">ז</span><span class="mt">ת</span><span class="mt g">א</span><span class="mt">ל</span></div></div><div class="pts">+7500<small>נקודות (במקום 2500)</small></div></div></div>
+<div class="cs">התג מקבל מסגרת סגולה, אפקט "תקלה" ותווית Corrupted. הנקודות שלו מוכפלות פי 3.</div>
+<div class="cs">Void הוא נדיר: בערך גלגול אחד מכל ארבעה. יותר Void, יותר כוחות.</div></div>
+</header>
 <section class="top" id="top"></section>
 <div class="tiles" id="tiles"></div>
 <div class="sumline" id="sumline"></div>
