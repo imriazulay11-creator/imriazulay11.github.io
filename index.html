@@ -428,6 +428,7 @@ b(id,a[0],he,a[2],a[4],0,ord?a[3]+": "+he+" reads in order in your roll":a[3]+":
 x=>{if(ord)return !!wpos(x,he)&&a[3]+" · "+he;if(!has(x,need))return false;return a[3]+" · "+he+(io&&wpos(x,he)?" · IN ORDER ×3":"")});
 B[B.length-1].pf=x=>(!ord&&io&&wpos(x,he))?base*3:base});
 b("sex","🔞","סקס","Sex",2,0,"איכככ יא סוטה",x=>has(x,"סקס")&&"איכככ יא סוטה");
+b("shtz","🤫","שצ","Shut Up Kid",2,0,"שתוק צעיר",x=>!!wpos(x,"שצ")&&"שתוק צעיר");
 b("plain","🥛","רגיל","Plain Roll",0,0,"Nothing special. Vanilla.",()=>false);
 const pts=g=>g.p||R[g.rar][2];
 const GODB=new Set(["six", "ap6", "ouro", "c6", "w101", "w102", "w104", "w113", "w117", "w119", "w120", "w121", "w124", "w133", "w137", "w138", "w140", "w145", "w151", "w152", "w153", "w154", "w159", "w160", "w167", "w171", "w194", "w195", "w198", "w199", "w201", "v5", "v6", "z2000", "cw6", "cw13", "cw35", "cw42", "cw51", "cw75", "cw82", "cw109", "cw143", "cw146", "cw160", "cw199", "cw225", "cw273", "cw274", "cw275", "cw280", "cw296", "cw334", "cw345", "cw347", "cw362"]);B.forEach(g=>{if(GODB.has(g.id))g.rar=6});
